@@ -1,41 +1,39 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 function ScholarshipList() {
   const [category, setCategory] = useState('Semua')
   const [keyword, setKeyword] = useState('')
+  const [scholarships, setScholarships] = useState([])
 
-  const scholarships = [
-    {
-      id: 1,
-      name: 'Beasiswa Internal Undiksha',
-      organizer: 'Universitas Pendidikan Ganesha',
-      category: 'Internal',
-      description: 'Informasi bantuan beasiswa yang diselenggarakan oleh pihak Undiksha.',
-    },
-    {
-      id: 2,
-      name: 'Beasiswa Eksternal Pemerintah',
-      organizer: 'Lembaga Pemerintah',
-      category: 'Eksternal',
-      description: 'Informasi peluang beasiswa dari lembaga pemerintah untuk mahasiswa.',
-    },
-    {
-      id: 3,
-      name: 'Beasiswa Yayasan',
-      organizer: 'Lembaga Yayasan',
-      category: 'Eksternal',
-      description: 'Informasi beasiswa dari yayasan yang dapat diikuti mahasiswa Undiksha.',
-    },
-  ]
+  // Mengambil data beasiswa dari localStorage
+  useEffect(() => {
+    const ambilDataBeasiswa = () => {
+      const dataTersimpan = JSON.parse(
+        localStorage.getItem('daftarBeasiswa') || '[]'
+      )
 
+      setScholarships(dataTersimpan)
+    }
+
+    ambilDataBeasiswa()
+
+    window.addEventListener('storage', ambilDataBeasiswa)
+
+    return () => {
+      window.removeEventListener('storage', ambilDataBeasiswa)
+    }
+  }, [])
+
+  // Filter kategori dan pencarian
   const filteredScholarships = scholarships.filter((item) => {
     const matchCategory =
-      category === 'Semua' || item.category === category
+      category === 'Semua' || item.kategori === category
 
     const matchKeyword =
-      item.name.toLowerCase().includes(keyword.toLowerCase()) ||
-      item.organizer.toLowerCase().includes(keyword.toLowerCase())
+      (item.nama || '').toLowerCase().includes(keyword.toLowerCase()) ||
+      (item.penyelenggara || '').toLowerCase().includes(keyword.toLowerCase())
 
     return matchCategory && matchKeyword
   })
@@ -44,6 +42,7 @@ function ScholarshipList() {
     <section className="bg-white px-8 py-20">
       <div className="mx-auto max-w-6xl">
 
+        {/* JUDUL */}
         <div className="text-center">
           <p className="font-semibold tracking-wider text-[#294F98]">
             DAFTAR BEASISWA
@@ -58,7 +57,7 @@ function ScholarshipList() {
           </p>
         </div>
 
-        {/* Pencarian */}
+        {/* PENCARIAN */}
         <div className="mx-auto mt-10 max-w-2xl">
           <input
             type="text"
@@ -69,7 +68,7 @@ function ScholarshipList() {
           />
         </div>
 
-        {/* Filter Kategori */}
+        {/* FILTER KATEGORI */}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {['Semua', 'Internal', 'Eksternal'].map((item) => (
             <button
@@ -86,40 +85,53 @@ function ScholarshipList() {
           ))}
         </div>
 
-        {/* Kartu Beasiswa */}
+        {/* KARTU BEASISWA */}
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {filteredScholarships.map((item) => (
             <div
               key={item.id}
-              className="rounded-2xl border border-[#E1E9F5] bg-white p-6 shadow-sm transition hover:shadow-lg"
+              className="flex flex-col rounded-2xl border border-[#E1E9F5] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
-              <span className="rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-bold text-[#294F98]">
-                {item.category}
+              <span className="w-fit rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-bold text-[#294F98]">
+                {item.kategori}
               </span>
 
               <h3 className="mt-5 text-xl font-bold text-[#172B4D]">
-                {item.name}
+                {item.nama}
               </h3>
 
               <p className="mt-2 text-sm font-medium text-[#294F98]">
-                {item.organizer}
+                {item.penyelenggara}
               </p>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#687B96]">
-                {item.description}
+              <p className="mt-4 flex-grow text-sm leading-relaxed text-[#687B96]">
+                {item.deskripsi}
               </p>
 
-              <button className="mt-6 font-semibold text-[#294F98] hover:text-[#1F3F7D]">
+              {/* TOMBOL DETAIL */}
+              <Link
+                to={`/beasiswa/${item.id}`}
+                className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#294F98] px-5 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
+              >
                 Lihat Detail →
-              </button>
+              </Link>
             </div>
           ))}
         </div>
 
+        {/* JIKA DATA KOSONG */}
         {filteredScholarships.length === 0 && (
-          <p className="mt-10 text-center text-[#687B96]">
-            Beasiswa yang kamu cari belum ditemukan.
-          </p>
+          <div className="mt-10 rounded-xl bg-[#F4F7FC] p-8 text-center">
+            <p className="font-semibold text-[#172B4D]">
+              Beasiswa tidak ditemukan
+            </p>
+
+            <p className="mt-2 text-sm text-[#687B96]">
+              {scholarships.length === 0
+                ? 'Belum ada informasi beasiswa yang ditambahkan oleh admin.'
+                : 'Coba gunakan kata kunci atau kategori lainnya.'}
+            </p>
+          </div>
         )}
 
       </div>
