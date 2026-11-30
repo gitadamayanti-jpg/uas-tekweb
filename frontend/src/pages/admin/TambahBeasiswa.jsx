@@ -1,9 +1,12 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { tambahBeasiswa } from '../../services/beasiswaService'
 
 function TambahBeasiswa() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const [formData, setFormData] = useState({
     nama: '',
@@ -17,6 +20,16 @@ function TambahBeasiswa() {
     linkPendaftaran: '',
   })
 
+  // Menghubungkan proses tambah data dengan API
+  const mutation = useMutation({
+    mutationFn: tambahBeasiswa,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['beasiswa'] })
+      alert('Data beasiswa berhasil ditambahkan!')
+      navigate('/admin/beasiswa')
+    },
+  })
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -27,32 +40,28 @@ function TambahBeasiswa() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    const dataTersimpan = JSON.parse(
-      localStorage.getItem('daftarBeasiswa') || '[]'
-    )
-
-    const beasiswaBaru = {
-      id: Date.now(),
-      ...formData,
+    const dataBeasiswa = {
+      nama: formData.nama,
+      penyelenggara: formData.penyelenggara,
+      kategori: formData.kategori,
+      deskripsi: formData.deskripsi,
       persyaratan: formData.persyaratan
         .split('\n')
-        .filter((item) => item.trim()),
+        .map((item) => item.trim())
+        .filter((item) => item !== ''),
       manfaat: formData.manfaat
         .split('\n')
-        .filter((item) => item.trim()),
+        .map((item) => item.trim())
+        .filter((item) => item !== ''),
       dokumen: formData.dokumen
         .split('\n')
-        .filter((item) => item.trim()),
+        .map((item) => item.trim())
+        .filter((item) => item !== ''),
+      deadline: formData.deadline || null,
+      link_pendaftaran: formData.linkPendaftaran || null,
     }
 
-    localStorage.setItem(
-      'daftarBeasiswa',
-      JSON.stringify([...dataTersimpan, beasiswaBaru])
-    )
-
-    alert('Data beasiswa berhasil ditambahkan!')
-
-    navigate('/admin/beasiswa')
+    mutation.mutate(dataBeasiswa)
   }
 
   return (
@@ -219,12 +228,27 @@ function TambahBeasiswa() {
               />
             </div>
 
+            {/* PESAN ERROR */}
+            {mutation.isError && (
+              <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
+                Gagal menambahkan beasiswa. Periksa kembali data dan koneksi
+                server Laravel.
+                <p className="mt-1">
+                  {mutation.error?.response?.data?.message ||
+                    mutation.error?.message}
+                </p>
+              </div>
+            )}
+
             <div className="flex flex-wrap gap-3 pt-4">
               <button
                 type="submit"
-                className="rounded-lg bg-[#294F98] px-7 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
+                disabled={mutation.isPending}
+                className="rounded-lg bg-[#294F98] px-7 py-3 font-semibold text-white transition hover:bg-[#1F3F7D] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Simpan Beasiswa
+                {mutation.isPending
+                  ? 'Menyimpan...'
+                  : 'Simpan Beasiswa'}
               </button>
 
               <Link

@@ -1,26 +1,24 @@
 
-import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import { getDetailBeasiswa } from '../../services/beasiswaService'
 
 function DetailBeasiswa() {
   const { id } = useParams()
-  const [beasiswa, setBeasiswa] = useState(null)
-  const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    const dataTersimpan = JSON.parse(
-      localStorage.getItem('daftarBeasiswa') || '[]'
-    )
+  // Mengambil detail beasiswa berdasarkan ID dari API
+  const {
+    data: beasiswa,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ['beasiswa', id],
+    queryFn: () => getDetailBeasiswa(id),
+    enabled: Boolean(id),
+    retry: false,
+  })
 
-    const dataDitemukan = dataTersimpan.find(
-      (item) => String(item.id) === id
-    )
-
-    setBeasiswa(dataDitemukan || null)
-    setLoading(false)
-  }, [id])
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC]">
         <p className="text-[#526581]">Memuat informasi beasiswa...</p>
@@ -28,7 +26,7 @@ function DetailBeasiswa() {
     )
   }
 
-  if (!beasiswa) {
+  if (isError || !beasiswa) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] px-6">
         <div className="text-center">
@@ -55,15 +53,11 @@ function DetailBeasiswa() {
 
   const daftarPersyaratan = Array.isArray(beasiswa.persyaratan)
     ? beasiswa.persyaratan
-    : typeof beasiswa.persyaratan === 'string'
-      ? beasiswa.persyaratan.split('\n').filter((item) => item.trim())
-      : []
+    : []
 
   const daftarDokumen = Array.isArray(beasiswa.dokumen)
     ? beasiswa.dokumen
-    : typeof beasiswa.dokumen === 'string'
-      ? beasiswa.dokumen.split('\n').filter((item) => item.trim())
-      : []
+    : []
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-12">
@@ -115,7 +109,9 @@ function DetailBeasiswa() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-[#687B96]">Belum ada informasi manfaat.</p>
+              <p className="mt-3 text-[#687B96]">
+                Belum ada informasi manfaat.
+              </p>
             )}
           </section>
 
@@ -133,7 +129,9 @@ function DetailBeasiswa() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-[#687B96]">Belum ada informasi persyaratan.</p>
+              <p className="mt-3 text-[#687B96]">
+                Belum ada informasi persyaratan.
+              </p>
             )}
           </section>
 
@@ -151,7 +149,9 @@ function DetailBeasiswa() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-[#687B96]">Belum ada informasi dokumen.</p>
+              <p className="mt-3 text-[#687B96]">
+                Belum ada informasi dokumen.
+              </p>
             )}
           </section>
 
@@ -164,9 +164,9 @@ function DetailBeasiswa() {
             </p>
           </div>
 
-          {beasiswa.linkPendaftaran && (
+          {beasiswa.link_pendaftaran && (
             <a
-              href={beasiswa.linkPendaftaran}
+              href={beasiswa.link_pendaftaran}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 inline-block rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"

@@ -1,30 +1,19 @@
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useBeasiswa } from '../hooks/useBeasiswa'
 
 function ScholarshipList() {
   const [category, setCategory] = useState('Semua')
   const [keyword, setKeyword] = useState('')
-  const [scholarships, setScholarships] = useState([])
 
-  // Mengambil data beasiswa dari localStorage
-  useEffect(() => {
-    const ambilDataBeasiswa = () => {
-      const dataTersimpan = JSON.parse(
-        localStorage.getItem('daftarBeasiswa') || '[]'
-      )
-
-      setScholarships(dataTersimpan)
-    }
-
-    ambilDataBeasiswa()
-
-    window.addEventListener('storage', ambilDataBeasiswa)
-
-    return () => {
-      window.removeEventListener('storage', ambilDataBeasiswa)
-    }
-  }, [])
+  // Mengambil data beasiswa dari API Laravel
+  const {
+    data: scholarships = [],
+    isLoading,
+    isError,
+    error,
+  } = useBeasiswa()
 
   // Filter kategori dan pencarian
   const filteredScholarships = scholarships.filter((item) => {
@@ -85,53 +74,78 @@ function ScholarshipList() {
           ))}
         </div>
 
-        {/* KARTU BEASISWA */}
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {filteredScholarships.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col rounded-2xl border border-[#E1E9F5] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-            >
-              <span className="w-fit rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-bold text-[#294F98]">
-                {item.kategori}
-              </span>
-
-              <h3 className="mt-5 text-xl font-bold text-[#172B4D]">
-                {item.nama}
-              </h3>
-
-              <p className="mt-2 text-sm font-medium text-[#294F98]">
-                {item.penyelenggara}
-              </p>
-
-              <p className="mt-4 flex-grow text-sm leading-relaxed text-[#687B96]">
-                {item.deskripsi}
-              </p>
-
-              {/* TOMBOL DETAIL */}
-              <Link
-                to={`/beasiswa/${item.id}`}
-                className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#294F98] px-5 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
-              >
-                Lihat Detail →
-              </Link>
-            </div>
-          ))}
-        </div>
-
-        {/* JIKA DATA KOSONG */}
-        {filteredScholarships.length === 0 && (
+        {/* STATUS LOADING */}
+        {isLoading && (
           <div className="mt-10 rounded-xl bg-[#F4F7FC] p-8 text-center">
-            <p className="font-semibold text-[#172B4D]">
-              Beasiswa tidak ditemukan
-            </p>
-
-            <p className="mt-2 text-sm text-[#687B96]">
-              {scholarships.length === 0
-                ? 'Belum ada informasi beasiswa yang ditambahkan oleh admin.'
-                : 'Coba gunakan kata kunci atau kategori lainnya.'}
+            <p className="font-semibold text-[#294F98]">
+              Memuat informasi beasiswa...
             </p>
           </div>
+        )}
+
+        {/* STATUS ERROR */}
+        {isError && (
+          <div className="mt-10 rounded-xl bg-red-50 p-8 text-center">
+            <p className="font-semibold text-red-700">
+              Gagal mengambil data beasiswa.
+            </p>
+            <p className="mt-2 text-sm text-red-600">
+              {error?.message || 'Periksa koneksi ke server Laravel.'}
+            </p>
+          </div>
+        )}
+
+        {/* KARTU BEASISWA */}
+        {!isLoading && !isError && (
+          <>
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {filteredScholarships.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-col rounded-2xl border border-[#E1E9F5] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <span className="w-fit rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-bold text-[#294F98]">
+                    {item.kategori}
+                  </span>
+
+                  <h3 className="mt-5 text-xl font-bold text-[#172B4D]">
+                    {item.nama}
+                  </h3>
+
+                  <p className="mt-2 text-sm font-medium text-[#294F98]">
+                    {item.penyelenggara}
+                  </p>
+
+                  <p className="mt-4 flex-grow text-sm leading-relaxed text-[#687B96]">
+                    {item.deskripsi}
+                  </p>
+
+                  {/* TOMBOL DETAIL */}
+                  <Link
+                    to={`/beasiswa/${item.id}`}
+                    className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#294F98] px-5 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
+                  >
+                    Lihat Detail →
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            {/* JIKA DATA KOSONG */}
+            {filteredScholarships.length === 0 && (
+              <div className="mt-10 rounded-xl bg-[#F4F7FC] p-8 text-center">
+                <p className="font-semibold text-[#172B4D]">
+                  Beasiswa tidak ditemukan
+                </p>
+
+                <p className="mt-2 text-sm text-[#687B96]">
+                  {scholarships.length === 0
+                    ? 'Belum ada informasi beasiswa yang ditambahkan oleh admin.'
+                    : 'Coba gunakan kata kunci atau kategori lainnya.'}
+                </p>
+              </div>
+            )}
+          </>
         )}
 
       </div>

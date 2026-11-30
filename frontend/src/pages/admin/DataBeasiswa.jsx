@@ -1,21 +1,34 @@
 
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useBeasiswa } from '../../hooks/useBeasiswa'
+import { hapusBeasiswa } from '../../services/beasiswaService'
 
 function DataBeasiswa() {
-  const [beasiswa, setBeasiswa] = useState([])
+  const queryClient = useQueryClient()
 
-  const ambilData = () => {
-    const dataTersimpan = JSON.parse(
-      localStorage.getItem('daftarBeasiswa') || '[]'
-    )
+  // Mengambil data dari API Laravel
+  const {
+    data: beasiswa = [],
+    isLoading,
+    isError,
+    error,
+  } = useBeasiswa()
 
-    setBeasiswa(dataTersimpan)
-  }
-
-  useEffect(() => {
-    ambilData()
-  }, [])
+  // Proses menghapus data melalui API
+  const mutationHapus = useMutation({
+    mutationFn: hapusBeasiswa,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['beasiswa'] })
+      alert('Data beasiswa berhasil dihapus!')
+    },
+    onError: (error) => {
+      alert(
+        error?.response?.data?.message ||
+        'Gagal menghapus data beasiswa.'
+      )
+    },
+  })
 
   const handleHapus = (id) => {
     const konfirmasi = window.confirm(
@@ -24,16 +37,7 @@ function DataBeasiswa() {
 
     if (!konfirmasi) return
 
-    const dataTerbaru = beasiswa.filter(
-      (item) => item.id !== id
-    )
-
-    localStorage.setItem(
-      'daftarBeasiswa',
-      JSON.stringify(dataTerbaru)
-    )
-
-    setBeasiswa(dataTerbaru)
+    mutationHapus.mutate(id)
   }
 
   return (
@@ -75,7 +79,29 @@ function DataBeasiswa() {
             </span>
           </div>
 
-          {beasiswa.length === 0 ? (
+          {/* STATUS LOADING */}
+          {isLoading && (
+            <div className="rounded-xl bg-[#F4F7FC] px-6 py-12 text-center">
+              <p className="font-semibold text-[#294F98]">
+                Memuat data beasiswa...
+              </p>
+            </div>
+          )}
+
+          {/* STATUS ERROR */}
+          {isError && (
+            <div className="rounded-xl bg-red-50 px-6 py-12 text-center">
+              <h3 className="font-bold text-red-700">
+                Gagal Memuat Data
+              </h3>
+              <p className="mt-2 text-sm text-red-600">
+                {error?.message || 'Periksa koneksi server Laravel.'}
+              </p>
+            </div>
+          )}
+
+          {/* JIKA DATA KOSONG */}
+          {!isLoading && !isError && beasiswa.length === 0 && (
             <div className="rounded-xl bg-[#F4F7FC] px-6 py-12 text-center">
               <div className="text-4xl">📚</div>
               <h3 className="mt-4 text-lg font-bold text-[#172B4D]">
@@ -92,7 +118,10 @@ function DataBeasiswa() {
                 Tambah Beasiswa
               </Link>
             </div>
-          ) : (
+          )}
+
+          {/* TABEL DATA BEASISWA */}
+          {!isLoading && !isError && beasiswa.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] text-left">
                 <thead>
@@ -135,9 +164,10 @@ function DataBeasiswa() {
 
                           <button
                             onClick={() => handleHapus(item.id)}
-                            className="rounded-lg bg-red-50 px-4 py-2 font-semibold text-red-600 hover:bg-red-100"
+                            disabled={mutationHapus.isPending}
+                            className="rounded-lg bg-red-50 px-4 py-2 font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50"
                           >
-                            Hapus
+                            {mutationHapus.isPending ? 'Menghapus...' : 'Hapus'}
                           </button>
                         </div>
                       </td>
@@ -147,6 +177,7 @@ function DataBeasiswa() {
               </table>
             </div>
           )}
+
         </div>
       </div>
     </div>
