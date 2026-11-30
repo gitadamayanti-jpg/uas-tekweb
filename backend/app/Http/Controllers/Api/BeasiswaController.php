@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 
 class BeasiswaController extends Controller
 {
-    // Menampilkan semua data beasiswa
     public function index()
     {
         $beasiswa = Beasiswa::latest()->get();
@@ -20,7 +19,6 @@ class BeasiswaController extends Controller
         ], 200);
     }
 
-    // Menyimpan beasiswa baru
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -30,6 +28,14 @@ class BeasiswaController extends Controller
             'deskripsi' => 'required|string',
             'persyaratan' => 'required|array',
             'persyaratan.*' => 'required|string',
+
+            'kriteria' => 'nullable|array',
+            'kriteria.ipk_minimal' => 'nullable|numeric|min:0|max:4',
+            'kriteria.semester_minimal' => 'nullable|integer|min:1|max:14',
+            'kriteria.semester_maksimal' => 'nullable|integer|min:1|max:14',
+            'kriteria.fakultas' => 'nullable|string|max:255',
+            'kriteria.program_studi' => 'nullable|string|max:255',
+
             'manfaat' => 'required|array',
             'manfaat.*' => 'required|string',
             'dokumen' => 'required|array',
@@ -47,7 +53,6 @@ class BeasiswaController extends Controller
         ], 201);
     }
 
-    // Menampilkan satu data beasiswa
     public function show(string $id)
     {
         $beasiswa = Beasiswa::findOrFail($id);
@@ -59,7 +64,6 @@ class BeasiswaController extends Controller
         ], 200);
     }
 
-    // Memperbarui data beasiswa
     public function update(Request $request, string $id)
     {
         $beasiswa = Beasiswa::findOrFail($id);
@@ -71,6 +75,14 @@ class BeasiswaController extends Controller
             'deskripsi' => 'sometimes|required|string',
             'persyaratan' => 'sometimes|required|array',
             'persyaratan.*' => 'required|string',
+
+            'kriteria' => 'sometimes|nullable|array',
+            'kriteria.ipk_minimal' => 'nullable|numeric|min:0|max:4',
+            'kriteria.semester_minimal' => 'nullable|integer|min:1|max:14',
+            'kriteria.semester_maksimal' => 'nullable|integer|min:1|max:14',
+            'kriteria.fakultas' => 'nullable|string|max:255',
+            'kriteria.program_studi' => 'nullable|string|max:255',
+
             'manfaat' => 'sometimes|required|array',
             'manfaat.*' => 'required|string',
             'dokumen' => 'sometimes|required|array',
@@ -88,7 +100,6 @@ class BeasiswaController extends Controller
         ], 200);
     }
 
-    // Menghapus beasiswa
     public function destroy(string $id)
     {
         $beasiswa = Beasiswa::findOrFail($id);

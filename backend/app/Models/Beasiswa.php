@@ -14,6 +14,7 @@ class Beasiswa extends Model
         'kategori',
         'deskripsi',
         'persyaratan',
+        'kriteria',
         'manfaat',
         'dokumen',
         'deadline',
@@ -22,6 +23,7 @@ class Beasiswa extends Model
 
     protected $casts = [
         'persyaratan' => 'array',
+        'kriteria' => 'array',
         'manfaat' => 'array',
         'dokumen' => 'array',
         'deadline' => 'date:Y-m-d',
