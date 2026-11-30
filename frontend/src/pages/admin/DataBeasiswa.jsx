@@ -44,10 +44,6 @@ function DataBeasiswa() {
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-10">
       <div className="mx-auto max-w-6xl">
 
-        <Link to="/admin" className="font-semibold text-[#294F98]">
-          ← Kembali ke Dashboard
-        </Link>
-
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="font-semibold text-[#294F98]">ADMINISTRATOR</p>

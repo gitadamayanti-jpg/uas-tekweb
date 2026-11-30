@@ -8,37 +8,40 @@ import AdminDashboard from '../pages/admin/AdminDashboard'
 import TambahBeasiswa from '../pages/admin/TambahBeasiswa'
 import DataBeasiswa from '../pages/admin/DataBeasiswa'
 import EditBeasiswa from '../pages/admin/EditBeasiswa'
+import AdminLayout from '../pages/admin/AdminLayout'
+import AdminPengaturan from '../pages/admin/AdminPengaturan'
 
 function AppRoutes() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* HALAMAN MAHASISWA */}
-        <Route path="/" element={<App />} />
-        <Route path="/beasiswa/:id" element={<DetailBeasiswa />} />
+      
+<Routes>
+  {/* HALAMAN MAHASISWA */}
+  <Route path="/" element={<App />} />
+  <Route path="/beasiswa/:id" element={<DetailBeasiswa />} />
 
-        {/* HALAMAN ADMIN */}
-        <Route path="/admin" element={<AdminDashboard />} />
+  {/* LAYOUT ADMIN */}
+  <Route path="/admin" element={<AdminLayout />}>
 
-        {/* TAMBAH BEASISWA */}
-        <Route
-          path="/admin/beasiswa/tambah"
-          element={<TambahBeasiswa />}
-        />
+    {/* DASHBOARD */}
+    <Route index element={<AdminDashboard />} />
 
-        {/* DATA BEASISWA */}
-        <Route
-          path="/admin/beasiswa"
-          element={<DataBeasiswa />}
-        />
+    {/* DATA BEASISWA */}
+    <Route path="beasiswa" element={<DataBeasiswa />} />
 
-        {/* EDIT BEASISWA */}
-        <Route
-          path="/admin/beasiswa/edit/:id"
-          element={<EditBeasiswa />}
-        />
-      </Routes>
-    </BrowserRouter>
+    {/* TAMBAH BEASISWA */}
+    <Route path="beasiswa/tambah" element={<TambahBeasiswa />} />
+
+    {/* EDIT BEASISWA */}
+    <Route path="beasiswa/edit/:id" element={<EditBeasiswa />} />
+
+    {/* PENGATURAN */}
+    <Route path="pengaturan" element={<AdminPengaturan />} />
+
+  </Route>
+</Routes>
+</BrowserRouter>
+
   )
 }
 

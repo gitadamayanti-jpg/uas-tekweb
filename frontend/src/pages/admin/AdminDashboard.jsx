@@ -1,225 +1,399 @@
-
 import { Link } from 'react-router-dom'
+import { useBeasiswa } from '../../hooks/useBeasiswa'
 
 function AdminDashboard() {
-  const statistics = [
-    {
-      title: 'Total Beasiswa',
-      number: '3',
-      description: 'Data contoh sementara',
-      icon: '📚',
-    },
-    {
-      title: 'Beasiswa Internal',
-      number: '1',
-      description: 'Data contoh sementara',
-      icon: '🏛️',
-    },
-    {
-      title: 'Beasiswa Eksternal',
-      number: '2',
-      description: 'Data contoh sementara',
-      icon: '🎓',
-    },
-  ]
+  const {
+    data: beasiswa = [],
+    isLoading,
+    isError,
+  } = useBeasiswa()
+
+  const hariIni = new Date()
+  hariIni.setHours(0, 0, 0, 0)
+
+  const getStatus = (deadline) => {
+    if (!deadline) return 'Belum Ditentukan'
+
+    const tanggalDeadline = new Date(`${deadline}T00:00:00`)
+
+    if (Number.isNaN(tanggalDeadline.getTime())) {
+      return 'Belum Ditentukan'
+    }
+
+    return tanggalDeadline >= hariIni ? 'Aktif' : 'Tidak Aktif'
+  }
+
+  const totalInternal = beasiswa.filter(
+    (item) => item.kategori?.toLowerCase() === 'internal'
+  ).length
+
+  const totalEksternal = beasiswa.filter(
+    (item) => item.kategori?.toLowerCase() === 'eksternal'
+  ).length
+
+  const totalAktif = beasiswa.filter(
+    (item) => getStatus(item.deadline) === 'Aktif'
+  ).length
+
+const statistics = [
+  {
+    title: 'Total Beasiswa',
+    number: beasiswa.length,
+    description: 'Seluruh informasi beasiswa',
+  },
+  {
+    title: 'Beasiswa Aktif',
+    number: totalAktif,
+    description: 'Masih dalam periode pendaftaran',
+  },
+  {
+    title: 'Beasiswa Internal',
+    number: totalInternal,
+    description: 'Diselenggarakan oleh Undiksha',
+  },
+  {
+    title: 'Beasiswa Eksternal',
+    number: totalEksternal,
+    description: 'Diselenggarakan instansi luar',
+  },
+]
+
+  const beasiswaSegeraBerakhir = [...beasiswa]
+    .filter((item) => {
+      if (!item.deadline) return false
+
+      const tanggal = new Date(`${item.deadline}T00:00:00`)
+
+      return !Number.isNaN(tanggal.getTime()) && tanggal >= hariIni
+    })
+    .sort(
+      (a, b) =>
+        new Date(`${a.deadline}T00:00:00`) -
+        new Date(`${b.deadline}T00:00:00`)
+    )
+    .slice(0, 5)
+
+  const beasiswaTerbaru = [...beasiswa]
+    .sort((a, b) => Number(b.id) - Number(a.id))
+    .slice(0, 5)
+
+  const formatTanggal = (tanggal) => {
+    if (!tanggal) return '-'
+
+    const date = new Date(`${tanggal}T00:00:00`)
+
+    if (Number.isNaN(date.getTime())) return '-'
+
+    return date.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  }
+
+  const StatusBadge = ({ status }) => {
+    const warna = {
+      Aktif: 'bg-green-50 text-green-700',
+      'Tidak Aktif': 'bg-gray-100 text-gray-600',
+      'Belum Ditentukan': 'bg-yellow-50 text-yellow-700',
+    }
+
+    return (
+      <span
+        className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+          warna[status] || warna['Belum Ditentukan']
+        }`}
+      >
+        {status}
+      </span>
+    )
+  }
+
+  // Efek hover untuk setiap sel tabel
+  const hoverCell =
+    'px-4 py-5 transition-all duration-200 ease-out group-hover:bg-[#EAF2FC] group-hover:shadow-[0_8px_18px_rgba(41,79,152,0.16)] group-hover:-translate-y-1'
 
   return (
-    <div className="min-h-screen bg-[#F4F7FC]">
+    <div className="min-h-screen bg-[#F4F7FC] px-6 py-8 md:px-10">
 
-      {/* SIDEBAR */}
-      <aside className="fixed left-0 top-0 hidden h-screen w-64 bg-[#294F98] p-6 text-white md:flex md:flex-col">
+      {/* HEADER */}
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">
-            BeasiswaHub
+          <p className="text-sm text-[#687B96]">
+            Halaman Administrator
+          </p>
+
+          <h1 className="mt-1 text-3xl font-bold text-[#172B4D]">
+            Dashboard
           </h1>
 
-          <p className="mt-2 text-sm text-blue-200">
-            Admin Dashboard
+          <p className="mt-2 text-sm text-[#8795A8]">
+            Ringkasan pengelolaan informasi beasiswa.
           </p>
         </div>
 
-        <nav className="mt-12 flex-1 space-y-3">
-          <a
-            href="#dashboard"
-            className="block rounded-lg bg-white/20 px-4 py-3 font-semibold"
-          >
-            Dashboard
-          </a>
+        <div className="rounded-xl border border-[#E1E9F5] bg-white px-5 py-3 shadow-sm">
+          <p className="text-sm font-semibold text-[#294F98]">
+            Administrator
+          </p>
+          <p className="mt-1 text-xs text-[#8795A8]">
+            Pengelola BeasiswaHub
+          </p>
+        </div>
+      </header>
 
-          <Link
-  to="/admin/beasiswa"
-  className="block rounded-lg px-4 py-3 transition hover:bg-white/10"
->
-  Data Beasiswa
-</Link>
+      {/* SAMBUTAN */}
+      <section className="mt-8 overflow-hidden rounded-2xl bg-gradient-to-r from-[#294F98] to-[#3C65AD] p-8 text-white shadow-md transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.01] hover:shadow-[0_15px_30px_rgba(41,79,152,0.30)]">
+        <p className="text-xs font-semibold tracking-widest text-blue-200">
+          ADMINISTRATOR BEASISWAHUB
+        </p>
 
-<Link
-  to="/admin/beasiswa"
-  className="inline-flex items-center justify-center rounded-lg border border-[#DCE5F1] px-6 py-3 font-semibold text-[#294F98] transition hover:bg-[#EAF2FC]"
->
-  Lihat Data Beasiswa
-</Link>
+        <h2 className="mt-3 text-2xl font-bold md:text-3xl">
+          Selamat Datang, Admin!
+        </h2>
 
-          <a
-            href="#pengaturan"
-            className="block rounded-lg px-4 py-3 transition hover:bg-white/10"
-          >
-            Pengaturan
-          </a>
-        </nav>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-blue-100 md:text-base">
+          Kelola informasi beasiswa internal dan eksternal
+          Universitas Pendidikan Ganesha dengan lebih mudah
+          melalui BeasiswaHub.
+        </p>
 
         <Link
-          to="/"
-          className="block rounded-lg px-4 py-3 transition hover:bg-white/10"
+          to="/admin/beasiswa/tambah"
+          className="mt-6 inline-flex rounded-lg bg-white px-6 py-3 text-sm font-semibold text-[#294F98] transition hover:bg-blue-50"
         >
-          ← Kembali ke Website
+          + Tambah Beasiswa
         </Link>
-      </aside>
+      </section>
 
-      {/* KONTEN UTAMA */}
-      <main className="px-6 py-8 md:ml-64 md:px-10">
-
-        {/* HEADER */}
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm text-[#687B96]">
-              Halaman Administrator
-            </p>
-
-            <h1 className="mt-1 text-3xl font-bold text-[#172B4D]">
-              Dashboard
-            </h1>
-          </div>
-
-          <div className="rounded-xl border border-[#E1E9F5] bg-white px-5 py-3 shadow-sm">
-            <p className="text-sm font-semibold text-[#294F98]">
-              Administrator
-            </p>
-            <p className="mt-1 text-xs text-[#8795A8]">
-              Pengelola BeasiswaHub
-            </p>
-          </div>
-        </header>
-
-        {/* SAMBUTAN */}
-        <section className="mt-8 rounded-2xl bg-gradient-to-r from-[#294F98] to-[#3C65AD] p-8 text-white">
-          <p className="text-sm font-semibold tracking-wider text-blue-200">
-            ADMINISTRATOR BEASISWAHUB
-          </p>
-
-          <h2 className="mt-3 text-2xl font-bold md:text-3xl">
-            Selamat Datang, Admin!
+      {/* RINGKASAN DATA */}
+      <section id="dashboard" className="mt-9">
+        <div className="mb-5">
+          <h2 className="text-xl font-bold text-[#172B4D]">
+            Ringkasan Data
           </h2>
-
-          <p className="mt-3 max-w-2xl leading-relaxed text-blue-100">
-            Kelola informasi beasiswa internal dan eksternal
-            Universitas Pendidikan Ganesha melalui dashboard
-            BeasiswaHub.
+          <p className="mt-1 text-sm text-[#8795A8]">
+            Gambaran umum informasi beasiswa yang dikelola.
           </p>
+        </div>
+
+        {isLoading ? (
+          <div className="rounded-xl bg-white p-6 text-sm text-[#687B96]">
+            Memuat data statistik...
+          </div>
+        ) : isError ? (
+          <div className="rounded-xl bg-red-50 p-6 text-sm text-red-600">
+            Gagal memuat data beasiswa.
+          </div>
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {statistics.map((item) => (
+            <div
+              key={item.title}
+              className="rounded-xl border border-[#DCE8F8] bg-[#EFF6FF] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-lg"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-[#687B96]">
+                  {item.title}
+                </p>
+
+                <span className="inline-block h-3 w-3 shrink-0 rounded-full bg-[#2563EB]" />
+              </div>
+
+              <h3 className="mt-5 text-3xl font-bold text-[#2563EB]">
+                {item.number}
+              </h3>
+
+              <p className="mt-2 text-xs text-[#8795A8]">
+                {item.description}
+              </p>
+            </div>
+          ))}
+          </div>
+        )}
+      </section>
+
+      {/* BEASISWA SEGERA BERAKHIR */}
+      <section className="mt-9 rounded-xl border border-[#E1E9F5] bg-white p-6 shadow-sm md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-[#172B4D]">
+              Beasiswa Segera Berakhir
+            </h2>
+            <p className="mt-1 text-sm text-[#8795A8]">
+              Lima beasiswa dengan batas pendaftaran terdekat.
+            </p>
+          </div>
 
           <Link
+            to="/admin/beasiswa"
+            className="text-sm font-semibold text-[#294F98] hover:underline"
+          >
+            Lihat Semua →
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <p className="mt-6 text-sm text-[#687B96]">Memuat data...</p>
+        ) : isError ? (
+          <p className="mt-6 text-sm text-red-600">Data gagal dimuat.</p>
+        ) : beasiswaSegeraBerakhir.length === 0 ? (
+          <div className="mt-6 rounded-lg bg-[#F4F7FC] px-5 py-8 text-center">
+            <p className="font-medium text-[#526581]">
+              Belum ada informasi batas pendaftaran.
+            </p>
+            <p className="mt-2 text-sm text-[#8795A8]">
+              Beasiswa dengan deadline mendatang akan muncul di sini.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 overflow-x-auto px-2 py-3">
+            <table className="w-full min-w-[550px] border-separate border-spacing-y-2 text-left text-sm">
+              <thead>
+                <tr className="text-[#687B96]">
+                  <th className="px-4 py-3 font-semibold">Nama Beasiswa</th>
+                  <th className="px-4 py-3 font-semibold">Penyelenggara</th>
+                  <th className="px-4 py-3 font-semibold">Batas Pendaftaran</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {beasiswaSegeraBerakhir.map((item) => (
+                  <tr
+                    key={item.id}
+                    className="group cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:drop-shadow-[0_8px_8px_rgba(41,79,152,0.20)]"
+                  >
+                    <td className={`${hoverCell} rounded-l-xl font-semibold text-[#172B4D]`}>
+                      {item.nama}
+                    </td>
+
+                    <td className={`${hoverCell} text-[#687B96]`}>
+                      {item.penyelenggara}
+                    </td>
+
+                    <td className={`${hoverCell} text-[#526581]`}>
+                      {formatTanggal(item.deadline)}
+                    </td>
+
+                    <td className={`${hoverCell} rounded-r-xl`}>
+                      <StatusBadge status={getStatus(item.deadline)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* BEASISWA TERBARU */}
+      <section className="mt-8 rounded-xl border border-[#E1E9F5] bg-white p-6 shadow-sm md:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold text-[#172B4D]">
+              Beasiswa Terbaru
+            </h2>
+            <p className="mt-1 text-sm text-[#8795A8]">
+              Informasi beasiswa yang baru ditambahkan.
+            </p>
+          </div>
+
+          <Link
+            to="/admin/beasiswa"
+            className="text-sm font-semibold text-[#294F98] hover:underline"
+          >
+            Lihat Semua →
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <p className="mt-6 text-sm text-[#687B96]">Memuat data...</p>
+        ) : isError ? (
+          <p className="mt-6 text-sm text-red-600">Data gagal dimuat.</p>
+        ) : beasiswaTerbaru.length === 0 ? (
+          <div className="mt-6 rounded-lg bg-[#F4F7FC] px-5 py-8 text-center">
+            <p className="font-medium text-[#526581]">
+              Belum ada data beasiswa.
+            </p>
+            <p className="mt-2 text-sm text-[#8795A8]">
+              Tambahkan informasi beasiswa untuk mulai mengelolanya.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 overflow-x-auto px-2 py-3">
+            <table className="w-full min-w-[550px] border-separate border-spacing-y-2 text-left text-sm">
+              <thead>
+                <tr className="text-[#687B96]">
+                  <th className="px-4 py-3 font-semibold">Nama Beasiswa</th>
+                  <th className="px-4 py-3 font-semibold">Penyelenggara</th>
+                  <th className="px-4 py-3 font-semibold">Kategori</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {beasiswaTerbaru.map((item) => (
+                  <tr
+                    key={item.id}
+                    className="group cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:drop-shadow-[0_8px_8px_rgba(41,79,152,0.20)]"
+                  >
+                    <td className={`${hoverCell} rounded-l-xl font-semibold text-[#172B4D]`}>
+                      {item.nama}
+                    </td>
+
+                    <td className={`${hoverCell} text-[#687B96]`}>
+                      {item.penyelenggara}
+                    </td>
+
+                    <td className={`${hoverCell} text-[#526581]`}>
+                      {item.kategori}
+                    </td>
+
+                    <td className={`${hoverCell} rounded-r-xl`}>
+                      <StatusBadge status={getStatus(item.deadline)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* PENGELOLAAN */}
+      <section className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-xl border border-[#E1E9F5] bg-white p-6 shadow-sm md:p-8">
+        <div>
+          <h2 className="text-xl font-bold text-[#172B4D]">
+            Pengelolaan Beasiswa
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#687B96]">
+            Kelola informasi beasiswa yang tersedia di BeasiswaHub,
+            mulai dari menambahkan, melihat, hingga memperbarui data.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <Link
             to="/admin/beasiswa/tambah"
-            className="mt-6 inline-block rounded-lg bg-white px-6 py-3 font-semibold text-[#294F98] transition hover:bg-blue-50"
+            className="rounded-lg bg-[#294F98] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1F3F7D]"
           >
             + Tambah Beasiswa
           </Link>
-        </section>
 
-        {/* STATISTIK */}
-        <section id="dashboard" className="mt-8">
-          <h2 className="mb-5 text-xl font-bold text-[#172B4D]">
-            Ringkasan Data
-          </h2>
+          <Link
+            to="/admin/beasiswa"
+            className="rounded-lg border border-[#DCE5F1] px-5 py-3 text-sm font-semibold text-[#294F98] transition hover:bg-[#EAF2FC]"
+          >
+            Kelola Data
+          </Link>
+        </div>
+      </section>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {statistics.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-[#E1E9F5] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-[#687B96]">
-                    {item.title}
-                  </p>
-
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EAF2FC] text-2xl">
-                    {item.icon}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 text-3xl font-bold text-[#294F98]">
-                  {item.number}
-                </h3>
-
-                <p className="mt-2 text-sm text-[#8795A8]">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* PENGELOLAAN BEASISWA */}
-        <section
-          id="data-beasiswa"
-          className="mt-8 rounded-2xl border border-[#E1E9F5] bg-white p-8 shadow-sm"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-[#172B4D]">
-                Pengelolaan Beasiswa
-              </h2>
-
-              <p className="mt-3 max-w-2xl leading-relaxed text-[#687B96]">
-                Kelola informasi beasiswa yang tersedia di BeasiswaHub.
-                Admin dapat menambahkan informasi beasiswa dan nantinya
-                dapat melihat, mengubah, serta menghapus data.
-              </p>
-            </div>
-
-            <span className="rounded-full bg-[#EAF2FC] px-4 py-2 text-xs font-bold text-[#294F98]">
-              ADMIN
-            </span>
-          </div>
-
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              to="/admin/beasiswa/tambah"
-              className="inline-flex items-center justify-center rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
-            >
-              + Tambah Beasiswa
-            </Link>
-
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center rounded-lg border border-[#DCE5F1] px-6 py-3 font-semibold text-[#294F98] transition hover:bg-[#EAF2FC]"
-            >
-              Lihat Website
-            </Link>
-          </div>
-        </section>
-
-        {/* PENGATURAN */}
-        <section
-          id="pengaturan"
-          className="mt-8 rounded-2xl border border-[#E1E9F5] bg-white p-8 shadow-sm"
-        >
-          <h2 className="text-xl font-bold text-[#172B4D]">
-            Pengaturan
-          </h2>
-
-          <p className="mt-3 leading-relaxed text-[#687B96]">
-            Halaman pengaturan administrator akan dikembangkan
-            untuk mengelola informasi dan konfigurasi BeasiswaHub.
-          </p>
-        </section>
-
-        {/* FOOTER */}
-        <footer className="py-8 text-center text-sm text-[#8795A8]">
-          © 2026 BeasiswaHub. Universitas Pendidikan Ganesha.
-        </footer>
-
-      </main>
+      {/* FOOTER */}
+      <footer className="py-8 text-center text-xs text-[#8795A8]">
+        © 2026 BeasiswaHub. Universitas Pendidikan Ganesha.
+      </footer>
     </div>
   )
 }
