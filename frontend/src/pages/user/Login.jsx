@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 
 function Login() {
@@ -17,12 +17,13 @@ function Login() {
     try {
       const user = await login(email, password)
 
-      if (user.role !== 'admin') {
-        setError('Akun ini tidak memiliki akses sebagai Admin.')
-        return
+      if (user.role === 'admin') {
+        navigate('/admin')
+      } else if (user.role === 'mahasiswa') {
+        navigate('/mahasiswa/dashboard')
+      } else {
+        setError('Role pengguna tidak dikenali.')
       }
-
-      navigate('/admin')
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -35,16 +36,18 @@ function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-[#294F98]">
             BeasiswaHub
           </h1>
           <p className="mt-2 text-sm text-[#687B96]">
-            Masuk ke akun Admin
+            Masuk untuk mengakses akun BeasiswaHub
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
               Email
@@ -88,13 +91,24 @@ function Login() {
           </button>
         </form>
 
+        <div className="mt-6 text-center text-sm text-[#526581]">
+          Belum memiliki akun mahasiswa?{' '}
+          <Link
+            to="/register"
+            className="font-semibold text-[#294F98] hover:underline"
+          >
+            Daftar sekarang
+          </Link>
+        </div>
+
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="mt-6 w-full text-sm font-medium text-[#526581] hover:text-[#294F98]"
+          className="mt-5 w-full text-sm font-medium text-[#526581] hover:text-[#294F98]"
         >
           Kembali ke Beranda
         </button>
+
       </div>
     </div>
   )

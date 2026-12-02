@@ -1,4 +1,3 @@
-
 import Navbar from './components/Navbar'
 import ScholarshipSection from './components/ScholarshipSection'
 import ScholarshipList from './components/ScholarshipList'
@@ -89,7 +88,7 @@ function App() {
         </p>
 
         <p className="mt-5 text-xs text-blue-200">
-          © 2026 BeasiswaHub. All Rights Reserved.
+          © 2026 BeasiswaHub. Universitas Pendidikan Ganesha.
         </p>
       </footer>
     </div>

@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState } from 'react'
 import api from '../services/api'
 
@@ -6,12 +7,18 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('user')
-    return savedUser ? JSON.parse(savedUser) : null
+
+    try {
+      return savedUser ? JSON.parse(savedUser) : null
+    } catch {
+      localStorage.removeItem('user')
+      return null
+    }
   })
 
   const [loading, setLoading] = useState(false)
 
-  // LOGIN ADMIN
+  // LOGIN ADMIN DAN MAHASISWA
   const login = async (email, password) => {
     setLoading(true)
 
@@ -27,12 +34,10 @@ export function AuthProvider({ children }) {
         throw new Error('Data login dari server tidak lengkap.')
       }
 
-      // Memeriksa role pengguna
-      if (data.role !== 'admin') {
-        throw new Error('Akun ini tidak memiliki akses sebagai Admin.')
+      if (!['admin', 'mahasiswa'].includes(data.role)) {
+        throw new Error('Role pengguna tidak dikenali.')
       }
 
-      // Menyimpan token dan data pengguna
       localStorage.setItem('token', token)
       localStorage.setItem('user', JSON.stringify(data))
 
@@ -44,10 +49,35 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // REGISTER MAHASISWA
+  const register = async (
+    name,
+    email,
+    password,
+    password_confirmation
+  ) => {
+    setLoading(true)
+
+    try {
+      const response = await api.post('/register', {
+        name,
+        email,
+        password,
+        password_confirmation,
+      })
+
+      return response.data
+    } finally {
+      setLoading(false)
+    }
+  }
+
   // LOGOUT
   const logout = async () => {
     try {
-      await api.post('/logout')
+      if (localStorage.getItem('token')) {
+        await api.post('/logout')
+      }
     } finally {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
@@ -61,8 +91,11 @@ export function AuthProvider({ children }) {
         user,
         loading,
         login,
+        register,
         logout,
         isAuthenticated: !!user,
+        isAdmin: user?.role === 'admin',
+        isMahasiswa: user?.role === 'mahasiswa',
       }}
     >
       {children}
