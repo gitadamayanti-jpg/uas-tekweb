@@ -26,6 +26,8 @@ class BeasiswaController extends Controller
             'penyelenggara' => 'required|string|max:255',
             'kategori' => 'required|in:Internal,Eksternal',
             'deskripsi' => 'required|string',
+            'tanggal_mulai' => 'nullable|date',
+
             'persyaratan' => 'required|array',
             'persyaratan.*' => 'required|string',
 
@@ -38,8 +40,10 @@ class BeasiswaController extends Controller
 
             'manfaat' => 'required|array',
             'manfaat.*' => 'required|string',
+
             'dokumen' => 'required|array',
             'dokumen.*' => 'required|string',
+
             'deadline' => 'nullable|date',
             'link_pendaftaran' => 'nullable|url|max:255',
         ]);
@@ -73,6 +77,8 @@ class BeasiswaController extends Controller
             'penyelenggara' => 'sometimes|required|string|max:255',
             'kategori' => 'sometimes|required|in:Internal,Eksternal',
             'deskripsi' => 'sometimes|required|string',
+            'tanggal_mulai' => 'sometimes|nullable|date',
+
             'persyaratan' => 'sometimes|required|array',
             'persyaratan.*' => 'required|string',
 
@@ -85,8 +91,10 @@ class BeasiswaController extends Controller
 
             'manfaat' => 'sometimes|required|array',
             'manfaat.*' => 'required|string',
+
             'dokumen' => 'sometimes|required|array',
             'dokumen.*' => 'required|string',
+
             'deadline' => 'nullable|date',
             'link_pendaftaran' => 'nullable|url|max:255',
         ]);

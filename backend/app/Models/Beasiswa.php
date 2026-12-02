@@ -13,6 +13,7 @@ class Beasiswa extends Model
         'penyelenggara',
         'kategori',
         'deskripsi',
+        'tanggal_mulai',
         'persyaratan',
         'kriteria',
         'manfaat',
@@ -26,6 +27,7 @@ class Beasiswa extends Model
         'kriteria' => 'array',
         'manfaat' => 'array',
         'dokumen' => 'array',
+        'tanggal_mulai' => 'date:Y-m-d',
         'deadline' => 'date:Y-m-d',
     ];
 }
