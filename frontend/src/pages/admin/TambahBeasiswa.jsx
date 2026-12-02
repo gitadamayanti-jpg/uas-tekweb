@@ -18,6 +18,7 @@ function TambahBeasiswa() {
     dokumen: '',
     deadline: '',
     linkPendaftaran: '',
+    tanggal_mulai: '',
   })
 
   // Menghubungkan proses tambah data dengan API
@@ -57,8 +58,9 @@ function TambahBeasiswa() {
         .split('\n')
         .map((item) => item.trim())
         .filter((item) => item !== ''),
-      deadline: formData.deadline || null,
-      link_pendaftaran: formData.linkPendaftaran || null,
+    tanggal_mulai: formData.tanggal_mulai || null,
+    deadline: formData.deadline || null,
+    link_pendaftaran: formData.linkPendaftaran || null,
     }
 
     mutation.mutate(dataBeasiswa)
@@ -200,6 +202,22 @@ function TambahBeasiswa() {
                 Pisahkan setiap dokumen dengan menekan Enter.
               </p>
             </div>
+
+          <div>
+            <label className="mb-2 block font-semibold text-[#172B4D]">
+              Tanggal Mulai Beasiswa
+            </label>
+            <input
+              type="date"
+              name="tanggal_mulai"
+              value={formData.tanggal_mulai}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+            />
+            <p className="mt-2 text-sm text-[#8795A8]">
+              Masukkan tanggal dimulainya program beasiswa.
+            </p>
+          </div>
 
             <div>
               <label className="mb-2 block font-semibold text-[#172B4D]">

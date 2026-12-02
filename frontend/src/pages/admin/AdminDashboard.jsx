@@ -131,15 +131,6 @@ const statistics = [
             Ringkasan pengelolaan informasi beasiswa.
           </p>
         </div>
-
-        <div className="rounded-xl border border-[#E1E9F5] bg-white px-5 py-3 shadow-sm">
-          <p className="text-sm font-semibold text-[#294F98]">
-            Administrator
-          </p>
-          <p className="mt-1 text-xs text-[#8795A8]">
-            Pengelola BeasiswaHub
-          </p>
-        </div>
       </header>
 
       {/* SAMBUTAN */}
@@ -229,7 +220,7 @@ const statistics = [
             to="/admin/beasiswa"
             className="text-sm font-semibold text-[#294F98] hover:underline"
           >
-            Lihat Semua →
+            Lihat Semua 
           </Link>
         </div>
 
@@ -303,7 +294,7 @@ const statistics = [
             to="/admin/beasiswa"
             className="text-sm font-semibold text-[#294F98] hover:underline"
           >
-            Lihat Semua →
+            Lihat Semua 
           </Link>
         </div>
 
@@ -359,35 +350,6 @@ const statistics = [
             </table>
           </div>
         )}
-      </section>
-
-      {/* PENGELOLAAN */}
-      <section className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-xl border border-[#E1E9F5] bg-white p-6 shadow-sm md:p-8">
-        <div>
-          <h2 className="text-xl font-bold text-[#172B4D]">
-            Pengelolaan Beasiswa
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#687B96]">
-            Kelola informasi beasiswa yang tersedia di BeasiswaHub,
-            mulai dari menambahkan, melihat, hingga memperbarui data.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Link
-            to="/admin/beasiswa/tambah"
-            className="rounded-lg bg-[#294F98] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1F3F7D]"
-          >
-            + Tambah Beasiswa
-          </Link>
-
-          <Link
-            to="/admin/beasiswa"
-            className="rounded-lg border border-[#DCE5F1] px-5 py-3 text-sm font-semibold text-[#294F98] transition hover:bg-[#EAF2FC]"
-          >
-            Kelola Data
-          </Link>
-        </div>
       </section>
 
       {/* FOOTER */}

@@ -106,13 +106,6 @@ function DataBeasiswa() {
               <p className="mt-2 text-sm text-[#687B96]">
                 Tambahkan beasiswa terlebih dahulu.
               </p>
-
-              <Link
-                to="/admin/beasiswa/tambah"
-                className="mt-5 inline-block rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white"
-              >
-                Tambah Beasiswa
-              </Link>
             </div>
           )}
 
