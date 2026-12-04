@@ -1,3 +1,6 @@
+
+import { Link } from 'react-router-dom'
+
 import Navbar from './components/Navbar'
 import ScholarshipSection from './components/ScholarshipSection'
 import ScholarshipList from './components/ScholarshipList'
@@ -9,15 +12,13 @@ function App() {
       <Navbar />
 
       <main>
-        {/* HERO SECTION DENGAN FOTO SEBAGAI BACKGROUND */}
+        {/* HERO SECTION */}
         <section
           className="relative overflow-hidden bg-cover bg-center px-8 py-24 md:py-32"
           style={{ backgroundImage: `url(${campusImage})` }}
         >
-          {/* LAPISAN GRADASI */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#EAF2FC] via-[#EAF2FC]/85 to-[#EAF2FC]/35" />
 
-          {/* KONTEN HERO */}
           <div className="relative z-10 mx-auto max-w-6xl">
             <div className="max-w-2xl">
               <h1 className="text-4xl font-bold leading-tight text-[#172B4D] md:text-5xl">
@@ -55,6 +56,135 @@ function App() {
 
         {/* DAFTAR BEASISWA */}
         <ScholarshipList />
+
+        {/* AI RECOMMENDATION SECTION */}
+        <section className="bg-[#EAF2FC] px-5 py-10 md:px-8 md:py-12">
+          <div className="mx-auto max-w-6xl">
+            <div className="relative overflow-hidden rounded-[28px] border border-white bg-gradient-to-br from-white via-[#F5F8FF] to-[#DCE8FC] px-6 py-8 shadow-sm md:px-9 md:py-9">
+              {/* DEKORASI BACKGROUND */}
+              <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[#C9DCFF]/60" />
+              <div className="absolute -bottom-44 right-1/4 h-72 w-[520px] rounded-full bg-[#D4E3FF]/70" />
+
+              <div className="relative z-10 grid items-center gap-7 lg:grid-cols-[1.05fr_0.95fr]">
+                {/* KONTEN KIRI */}
+                <div className="max-w-xl">
+                  <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#DCE8FC] px-4 py-2">
+                    <span className="text-xl text-[#294F98]">✧</span>
+                    <span className="text-xs font-bold tracking-wide text-[#294F98] md:text-sm">
+                      AI RECOMMENDATION
+                    </span>
+                  </div>
+
+                  <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#172B4D] md:text-4xl lg:text-[42px]">
+                    Find Scholarships
+                    <br className="hidden sm:block" />
+                    That Match You.
+                  </h2>
+
+                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#526581] md:text-base">
+                    Dapatkan rekomendasi beasiswa berdasarkan profil akademik,
+                    prestasi, dan minatmu.
+                  </p>
+
+                  <Link
+                    to="/mahasiswa/rekomendasi"
+                    className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#3C5FA5] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:bg-[#294F98] hover:shadow-md"
+                  >
+                    Coba AI Recommendation
+                    <span className="text-lg">→</span>
+                  </Link>
+                </div>
+
+                {/* ILUSTRASI KANAN */}
+                <div className="relative mx-auto flex min-h-[300px] w-full max-w-[470px] items-center justify-center">
+                  <div className="absolute right-2 top-2 h-52 w-52 rounded-full bg-[#C9DCFF]/70 md:h-60 md:w-60" />
+
+                  {/* TITIK DEKORASI */}
+                  <div className="absolute right-3 top-4 grid grid-cols-5 gap-3 opacity-60">
+                    {Array.from({ length: 15 }).map((_, index) => (
+                      <span
+                        key={index}
+                        className="h-2 w-2 rounded-full bg-[#85ADEF]"
+                      />
+                    ))}
+                  </div>
+
+                  {/* TOPI WISUDA */}
+                  <div className="absolute right-3 top-0 z-10 hidden sm:block">
+                    <svg viewBox="0 0 220 150" className="w-36 md:w-44" fill="none">
+                      <path d="M110 25 L210 65 L110 105 L10 65 Z" fill="#294F98" />
+                      <path d="M45 78 V108 C80 137 140 137 175 108 V78 L110 115 Z" fill="#172B4D" />
+                      <path d="M210 65 V112" stroke="#E9B85B" strokeWidth="4" />
+                      <path d="M210 112 C195 125 220 130 210 140" stroke="#E9B85B" strokeWidth="4" />
+                      <circle cx="210" cy="112" r="5" fill="#E9B85B" />
+                    </svg>
+                  </div>
+
+                  {/* BUKU */}
+                  <div className="absolute bottom-7 right-0 z-0 hidden sm:block">
+                    <div className="h-7 w-36 rounded-md border-b-4 border-[#294F98] bg-[#8BAFE9] shadow-sm" />
+                    <div className="mt-1 h-6 w-40 rounded-md border-b-4 border-[#294F98] bg-white shadow-sm" />
+                  </div>
+
+                  {/* KARTU PROFIL */}
+                  <div className="relative z-20 w-[82%] max-w-[330px] -translate-x-3 -translate-y-4 rotate-[-3deg] rounded-[20px] bg-white p-5 shadow-lg md:-translate-x-6 md:-translate-y-5">
+                    <div className="mb-5 flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#315DAA] text-white">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor">
+                          <circle cx="12" cy="8" r="4" />
+                          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+                        </svg>
+                      </div>
+                      <h3 className="text-xl font-bold text-[#172B4D]">
+                        Your Profile
+                      </h3>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3 border-b border-[#E5EAF1] pb-3">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6 text-[#294F98]" fill="none" stroke="currentColor" strokeWidth="1.8">
+                          <path d="M2 9l10-6 10 6-10 6L2 9Z" />
+                          <path d="M6 12v5c4 3 8 3 12 0v-5" />
+                        </svg>
+                        <span className="text-sm font-medium text-[#172B4D]">
+                          Data akademik
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6 text-[#294F98]" fill="none" stroke="currentColor" strokeWidth="1.8">
+                          <path d="M8 21h8M12 17v4M5 4h14l-1 10H6L5 4Z" />
+                          <path d="M5 7H2v3c0 2 2 3 4 3M19 7h3v3c0 2-2 3-4 3" />
+                        </svg>
+                        <span className="text-sm font-medium text-[#172B4D]">
+                          Prestasi & minat
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* PANAH PENGHUBUNG */}
+                  <div className="absolute left-1/2 top-[54%] z-20 hidden -translate-x-1/2 sm:block">
+                    <svg viewBox="0 0 70 100" className="h-16 w-12" fill="none">
+                      <path d="M10 5 C10 45 55 40 55 75" stroke="#3475D0" strokeWidth="5" strokeLinecap="round" />
+                      <path d="M35 60 L55 80 L70 60" stroke="#3475D0" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+
+                  {/* SCHOLARSHIP MATCH */}
+                  <div className="absolute bottom-0 left-1/2 z-30 flex w-[88%] max-w-[365px] -translate-x-1/2 items-center gap-3 rounded-[20px] border-[3px] border-[#8DB5FF] bg-white px-4 py-4 shadow-md">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#3475D0] text-2xl font-bold text-white">
+                      ✓
+                    </div>
+                    <span className="text-lg font-bold text-[#172B4D]">
+                      Scholarship Match
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* TENTANG BEASISWA HUB */}
         <section id="tentang" className="bg-white px-8 py-16">

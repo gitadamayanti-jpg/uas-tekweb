@@ -1,4 +1,3 @@
-
 import logoUndiksha from '../assets/logoundiksha.png'
 
 function ScholarshipSection() {
@@ -18,7 +17,7 @@ function ScholarshipSection() {
   ]
 
   return (
-    <section id="beasiswa" className="bg-[#F4F7FC] px-8 py-20">
+    <section className="bg-[#F4F7FC] px-8 py-20">
       <div className="mx-auto max-w-6xl">
 
         {/* JUDUL SECTION */}

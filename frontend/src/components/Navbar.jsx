@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from 'react-router-dom'
 import logoUndiksha from '../assets/logoundiksha.png'
 
@@ -30,11 +29,17 @@ function Navbar() {
         {/* MENU NAVIGASI */}
         <div className="flex items-center gap-4 text-sm text-[#344563] md:gap-7 md:text-base lg:gap-8">
           <Link
-            to="/"
-            className="font-medium transition-colors hover:text-[#294F98]"
-          >
-            Beranda
-          </Link>
+  to="/"
+  onClick={() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    })
+  }}
+  className="font-medium transition-colors hover:text-[#294F98]"
+>
+  Beranda
+</Link>
 
           <a
             href="/#beasiswa"

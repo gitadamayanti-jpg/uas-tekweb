@@ -28,7 +28,7 @@ function ScholarshipList() {
   })
 
   return (
-    <section className="bg-white px-8 py-20">
+    <section id="beasiswa" className="bg-white px-8 py-20 scroll-mt-24">
       <div className="mx-auto max-w-6xl">
 
         {/* JUDUL */}

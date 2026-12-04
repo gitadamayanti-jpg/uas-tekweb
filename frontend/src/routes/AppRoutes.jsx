@@ -7,6 +7,8 @@ import DetailBeasiswa from '../pages/user/DetailBeasiswa'
 import Login from '../pages/user/Login'
 import Register from '../pages/user/Register'
 import MahasiswaDashboard from '../pages/user/MahasiswaDashboard'
+import ProfilMahasiswa from '../pages/user/ProfilMahasiswa'
+import RekomendasiAI from '../pages/user/RekomendasiAI'
 
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import TambahBeasiswa from '../pages/admin/TambahBeasiswa'
@@ -47,7 +49,7 @@ function AppRoutes() {
         <Route path="/register" element={<Register />} />
         <Route path="/beasiswa/:id" element={<DetailBeasiswa />} />
 
-        {/* DASHBOARD MAHASISWA */}
+        {/* HALAMAN MAHASISWA */}
         <Route
           path="/mahasiswa/dashboard"
           element={
@@ -56,6 +58,24 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/mahasiswa/profil"
+          element={
+            <ProtectedRoute allowedRole="mahasiswa">
+              <ProfilMahasiswa />
+            </ProtectedRoute>
+          }
+        />
+
+<Route
+  path="/mahasiswa/rekomendasi"
+  element={
+    <ProtectedRoute allowedRole="mahasiswa">
+      <RekomendasiAI />
+    </ProtectedRoute>
+  }
+/>
 
         {/* HALAMAN ADMIN */}
         <Route
@@ -73,6 +93,7 @@ function AppRoutes() {
           <Route path="pengaturan" element={<AdminPengaturan />} />
         </Route>
 
+        {/* HALAMAN TIDAK DITEMUKAN */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

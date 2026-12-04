@@ -14,16 +14,16 @@ class Profile extends Model
         'program_studi',
         'semester',
         'ipk',
-        'ukt',
         'prestasi',
         'pengalaman_organisasi',
         'minat',
+        'nominal_ukt',
     ];
 
     protected $casts = [
         'semester' => 'integer',
         'ipk' => 'decimal:2',
-         'ukt' => 'integer',
+        'nominal_ukt' => 'decimal:2',
         'prestasi' => 'array',
         'pengalaman_organisasi' => 'array',
         'minat' => 'array',
