@@ -33,13 +33,13 @@ class EligibilityController extends Controller
                     'program_studi',
                     'semester',
                     'ipk',
-                    'nominal_ukt',
                     'minat',
                 ],
             ], 200);
         }
 
         // Periksa kelengkapan data wajib
+        // Nominal UKT bersifat opsional
         $dataBelumLengkap = [];
 
         $dataWajib = [
@@ -48,7 +48,6 @@ class EligibilityController extends Controller
             'program_studi' => 'Program Studi',
             'semester' => 'Semester',
             'ipk' => 'IPK',
-            'nominal_ukt' => 'Nominal UKT',
         ];
 
         foreach ($dataWajib as $field => $label) {
