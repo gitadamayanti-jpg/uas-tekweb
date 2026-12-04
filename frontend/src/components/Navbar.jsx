@@ -1,8 +1,11 @@
+
 import { Link, useNavigate } from 'react-router-dom'
 import logoUndiksha from '../assets/logoundiksha.png'
+import { useAuth } from '../contexts/AuthContext'
 
 function Navbar() {
   const navigate = useNavigate()
+  const { user, isMahasiswa, isAdmin } = useAuth()
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-blue-100 bg-white shadow-sm">
@@ -29,17 +32,17 @@ function Navbar() {
         {/* MENU NAVIGASI */}
         <div className="flex items-center gap-4 text-sm text-[#344563] md:gap-7 md:text-base lg:gap-8">
           <Link
-  to="/"
-  onClick={() => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
-  }}
-  className="font-medium transition-colors hover:text-[#294F98]"
->
-  Beranda
-</Link>
+            to="/"
+            onClick={() => {
+              window.scrollTo({
+                top: 0,
+                behavior: 'smooth',
+              })
+            }}
+            className="font-medium transition-colors hover:text-[#294F98]"
+          >
+            Beranda
+          </Link>
 
           <a
             href="#beasiswa"
@@ -67,14 +70,35 @@ function Navbar() {
             Tentang Kami
           </a>
 
-          <button
-            onClick={() => navigate('/login')}
-            className="rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-[#1F3F7D] md:px-7"
-          >
-            Masuk
-          </button>
+          {/* TOMBOL AKUN */}
+          {isMahasiswa ? (
+            <Link
+              to="/mahasiswa/dashboard"
+              className="flex max-w-[190px] items-center gap-2 rounded-lg bg-[#294F98] px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-[#1F3F7D] md:px-5"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-sm">
+                {user?.name?.charAt(0)?.toUpperCase() || 'M'}
+              </span>
+              <span className="truncate">
+                {user?.name || 'Akun Mahasiswa'}
+              </span>
+            </Link>
+          ) : isAdmin ? (
+            <Link
+              to="/admin"
+              className="rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-[#1F3F7D] md:px-7"
+            >
+              Dashboard Admin
+            </Link>
+          ) : (
+            <button
+              onClick={() => navigate('/login')}
+              className="rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-[#1F3F7D] md:px-7"
+            >
+              Masuk
+            </button>
+          )}
         </div>
-
       </div>
     </nav>
   )

@@ -9,10 +9,14 @@ import { useState } from 'react'
 
 function App() {
   const [activeFaq, setActiveFaq] = useState(null)
+  const [animatePage, setAnimatePage] = useState(() => {
+  const shouldAnimate = sessionStorage.getItem('pageTransition')
+  sessionStorage.removeItem('pageTransition')
+  return shouldAnimate === 'true'
+})
   return (
-    <div className="min-h-screen bg-[#F4F7FC]">
-      <Navbar />
-
+<div className={`min-h-screen bg-[#F4F7FC] ${animatePage ? 'animate-[fadeIn_0.35s_ease-out]' : ''}`}>      
+  <Navbar />
       <main>
         {/* HERO SECTION */}
         <section

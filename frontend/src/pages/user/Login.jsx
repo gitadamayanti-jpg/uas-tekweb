@@ -20,7 +20,7 @@ function Login() {
       if (user.role === 'admin') {
         navigate('/admin')
       } else if (user.role === 'mahasiswa') {
-        navigate('/mahasiswa/dashboard')
+        navigate('/')
       } else {
         setError('Role pengguna tidak dikenali.')
       }
@@ -34,9 +34,7 @@ function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-
+    <div className="animate-[fadeIn_0.35s_ease-out] flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4">      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-[#294F98]">
             BeasiswaHub

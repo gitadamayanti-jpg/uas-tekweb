@@ -21,7 +21,7 @@ function ProtectedRoute({ allowedRole, children }) {
   const { user, isAuthenticated } = useAuth()
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/" replace />
   }
 
   if (user?.role !== allowedRole) {
@@ -68,14 +68,14 @@ function AppRoutes() {
           }
         />
 
-<Route
-  path="/mahasiswa/rekomendasi"
-  element={
-    <ProtectedRoute allowedRole="mahasiswa">
-      <RekomendasiAI />
-    </ProtectedRoute>
-  }
-/>
+        <Route
+          path="/mahasiswa/rekomendasi"
+          element={
+            <ProtectedRoute allowedRole="mahasiswa">
+              <RekomendasiAI />
+            </ProtectedRoute>
+          }
+        />
 
         {/* HALAMAN ADMIN */}
         <Route
