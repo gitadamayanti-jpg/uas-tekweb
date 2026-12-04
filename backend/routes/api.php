@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BeasiswaController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EligibilityController;
+use App\Http\Controllers\Api\RecommendationController;
 
 // Beasiswa: bisa dilihat semua pengguna
 Route::get('/beasiswa', [BeasiswaController::class, 'index']);
@@ -33,8 +34,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // student-only features
     Route::middleware('role:mahasiswa')->group(function () {
-        Route::apiResource('profiles', ProfileController::class);
+    Route::apiResource('profiles', ProfileController::class);
 
     Route::get('/eligibility', [EligibilityController::class, 'index']);
+
+    Route::get('/recommendation', [RecommendationController::class, 'index']);
 });
 });

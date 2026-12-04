@@ -14,6 +14,7 @@ class Profile extends Model
         'program_studi',
         'semester',
         'ipk',
+        'ukt',
         'prestasi',
         'pengalaman_organisasi',
         'minat',
@@ -22,6 +23,7 @@ class Profile extends Model
     protected $casts = [
         'semester' => 'integer',
         'ipk' => 'decimal:2',
+         'ukt' => 'integer',
         'prestasi' => 'array',
         'pengalaman_organisasi' => 'array',
         'minat' => 'array',

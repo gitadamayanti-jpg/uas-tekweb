@@ -11,107 +11,127 @@ class EligibilityMatchingService
     {
         $kriteria = $beasiswa->kriteria ?? [];
         $hasil = [];
-        $memenuhi = true;
 
-        // Pemeriksaan IPK
+        // Pemeriksaan IPK minimal
         if (isset($kriteria['ipk_minimal'])) {
             $lolos = $profile->ipk !== null &&
-                $profile->ipk >= $kriteria['ipk_minimal'];
+                (float) $profile->ipk >= (float) $kriteria['ipk_minimal'];
 
             $hasil[] = [
                 'kriteria' => 'IPK minimal ' . $kriteria['ipk_minimal'],
                 'nilai_mahasiswa' => $profile->ipk,
                 'memenuhi' => $lolos,
             ];
-
-            if (!$lolos) {
-                $memenuhi = false;
-            }
         }
 
         // Pemeriksaan semester minimal
         if (isset($kriteria['semester_minimal'])) {
-            $lolos = $profile->semester >= $kriteria['semester_minimal'];
+            $lolos = $profile->semester !== null &&
+                $profile->semester >= $kriteria['semester_minimal'];
 
             $hasil[] = [
                 'kriteria' => 'Semester minimal ' . $kriteria['semester_minimal'],
                 'nilai_mahasiswa' => $profile->semester,
                 'memenuhi' => $lolos,
             ];
-
-            if (!$lolos) {
-                $memenuhi = false;
-            }
         }
 
         // Pemeriksaan semester maksimal
         if (isset($kriteria['semester_maksimal'])) {
-            $lolos = $profile->semester <= $kriteria['semester_maksimal'];
+            $lolos = $profile->semester !== null &&
+                $profile->semester <= $kriteria['semester_maksimal'];
 
             $hasil[] = [
                 'kriteria' => 'Semester maksimal ' . $kriteria['semester_maksimal'],
                 'nilai_mahasiswa' => $profile->semester,
                 'memenuhi' => $lolos,
             ];
-
-            if (!$lolos) {
-                $memenuhi = false;
-            }
         }
 
-        // Pemeriksaan fakultas
+        // Pemeriksaan fakultas secara dinamis
         if (!empty($kriteria['fakultas'])) {
-            $lolos = strcasecmp(
-                $profile->fakultas,
+            $fakultasMahasiswa = $this->normalizeText(
+                $profile->fakultas
+            );
+
+            $fakultasBeasiswa = $this->normalizeText(
                 $kriteria['fakultas']
-            ) === 0;
+            );
+
+            $lolos = $fakultasMahasiswa !== '' &&
+                $fakultasMahasiswa === $fakultasBeasiswa;
 
             $hasil[] = [
                 'kriteria' => 'Fakultas ' . $kriteria['fakultas'],
                 'nilai_mahasiswa' => $profile->fakultas,
                 'memenuhi' => $lolos,
             ];
-
-            if (!$lolos) {
-                $memenuhi = false;
-            }
         }
 
-        // Pemeriksaan program studi
+        // Pemeriksaan program studi secara dinamis
         if (!empty($kriteria['program_studi'])) {
-            $lolos = strcasecmp(
-                $profile->program_studi,
+            $prodiMahasiswa = $this->normalizeText(
+                $profile->program_studi
+            );
+
+            $prodiBeasiswa = $this->normalizeText(
                 $kriteria['program_studi']
-            ) === 0;
+            );
+
+            $lolos = $prodiMahasiswa !== '' &&
+                $prodiMahasiswa === $prodiBeasiswa;
 
             $hasil[] = [
                 'kriteria' => 'Program studi ' . $kriteria['program_studi'],
                 'nilai_mahasiswa' => $profile->program_studi,
                 'memenuhi' => $lolos,
             ];
-
-            if (!$lolos) {
-                $memenuhi = false;
-            }
         }
+
+        $totalKriteria = count($hasil);
+
+        $kriteriaTerpenuhi = count(
+            array_filter($hasil, fn ($item) => $item['memenuhi'])
+        );
 
         return [
             'beasiswa_id' => $beasiswa->id,
             'nama_beasiswa' => $beasiswa->nama,
-            'memenuhi' => $memenuhi,
-            'total_kriteria' => count($hasil),
-            'kriteria_terpenuhi' => count(
-                array_filter($hasil, fn ($item) => $item['memenuhi'])
-            ),
+            'memenuhi' => $totalKriteria > 0 &&
+                $kriteriaTerpenuhi === $totalKriteria,
+            'total_kriteria' => $totalKriteria,
+            'kriteria_terpenuhi' => $kriteriaTerpenuhi,
+            'persentase_kecocokan' => $totalKriteria > 0
+                ? round(($kriteriaTerpenuhi / $totalKriteria) * 100, 2)
+                : null,
+            'status' => $totalKriteria === 0
+                ? 'belum_dapat_dievaluasi'
+                : ($kriteriaTerpenuhi === $totalKriteria
+                    ? 'memenuhi_semua'
+                    : 'belum_memenuhi_semua'),
             'detail' => $hasil,
         ];
     }
 
+    // Normalisasi teks agar perbedaan huruf besar/kecil dan spasi tidak berpengaruh
+    private function normalizeText(?string $text): string
+    {
+        return strtolower(
+            preg_replace('/\s+/', ' ', trim($text ?? ''))
+        );
+    }
+
     public function checkAll(Profile $profile): array
     {
-        return Beasiswa::latest()
-            ->get()
-            ->map(fn ($beasiswa) => $this->check($profile, $beasiswa))
-            ->toArray();
+    /** @var \Illuminate\Database\Eloquent\Collection<int, Beasiswa> $beasiswas */
+    $beasiswas = Beasiswa::query()
+        ->latest()
+        ->get();
+
+    return $beasiswas
+        ->map(function (Beasiswa $beasiswa) use ($profile) {
+            return $this->check($profile, $beasiswa);
+        })
+        ->toArray();
     }
 }
