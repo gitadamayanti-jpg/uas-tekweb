@@ -42,14 +42,26 @@ function Navbar() {
 </Link>
 
           <a
-            href="/#beasiswa"
+            href="#beasiswa"
+            onClick={(e) => {
+              e.preventDefault()
+              document.getElementById('beasiswa')?.scrollIntoView({
+                behavior: 'smooth',
+              })
+            }}
             className="font-medium transition-colors hover:text-[#294F98]"
           >
-            Cari Beasiswa
+            Daftar Beasiswa
           </a>
 
           <a
-            href="/#tentang"
+            href="#tentang"
+            onClick={(e) => {
+              e.preventDefault()
+              document.getElementById('tentang')?.scrollIntoView({
+                behavior: 'smooth',
+              })
+            }}
             className="font-medium transition-colors hover:text-[#294F98]"
           >
             Tentang Kami

@@ -5,8 +5,10 @@ import Navbar from './components/Navbar'
 import ScholarshipSection from './components/ScholarshipSection'
 import ScholarshipList from './components/ScholarshipList'
 import campusImage from './assets/tampilan-kampus2.png'
+import { useState } from 'react'
 
 function App() {
+  const [activeFaq, setActiveFaq] = useState(null)
   return (
     <div className="min-h-screen bg-[#F4F7FC]">
       <Navbar />
@@ -35,14 +37,26 @@ function App() {
               <div className="mt-8 flex flex-wrap gap-4">
                 <a
                   href="#beasiswa"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    document.getElementById('beasiswa')?.scrollIntoView({
+                      behavior: 'smooth',
+                    })
+                  }}
                   className="rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white shadow-md transition hover:bg-[#1F3F7D]"
                 >
                   Cari Beasiswa
                 </a>
 
                 <a
-                  href="#tentang"
-                  className="rounded-lg border border-[#294F98] bg-white/60 px-6 py-3 font-semibold text-[#294F98] transition hover:bg-[#EAF2FC]"
+                  href="#faq"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    document.getElementById('faq')?.scrollIntoView({
+                      behavior: 'smooth',
+                    })
+                  }}
+                  className="rounded-lg bg-white px-6 py-3 font-semibold text-[#294F98] shadow-md transition hover:bg-[#EAF2FC]"
                 >
                   Pelajari Lebih Lanjut
                 </a>
@@ -182,6 +196,90 @@ function App() {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+        
+        {/* FAQ */}
+        <section id="faq" className="bg-[#F4F7FC] px-8 py-20 scroll-mt-24">
+          <div className="mx-auto max-w-4xl">
+
+            {/* JUDUL */}
+            <div className="text-center">
+              <p className="font-semibold tracking-wider text-[#294F98]">
+                FAQ
+              </p>
+
+              <h2 className="mt-3 text-3xl font-bold text-[#172B4D]">
+                Pertanyaan yang Sering Diajukan
+              </h2>
+
+              <p className="mt-3 text-[#687B96]">
+                Temukan jawaban dari beberapa pertanyaan seputar BeasiswaHub.
+              </p>
+            </div>
+
+            {/* DAFTAR PERTANYAAN */}
+            <div className="mt-10 space-y-4">
+              {[
+                {
+                  question: 'Apa itu BeasiswaHub?',
+                  answer: 'BeasiswaHub merupakan platform informasi beasiswa yang membantu mahasiswa Undiksha menemukan berbagai peluang beasiswa dengan lebih mudah.',
+                },
+                {
+                  question: 'Bagaimana cara mencari beasiswa?',
+                  answer: 'Buka menu Daftar Beasiswa. Kamu dapat mencari beasiswa berdasarkan nama atau penyelenggara menggunakan kolom pencarian yang tersedia.',
+                },
+                {
+                  question: 'Apa perbedaan beasiswa internal dan eksternal?',
+                  answer: 'Beasiswa internal berasal dari pihak dalam lingkungan Undiksha, sedangkan beasiswa eksternal diselenggarakan oleh lembaga atau pihak di luar Undiksha.',
+                },
+                {
+                  question: 'Bagaimana cara melihat persyaratan beasiswa?',
+                  answer: 'Klik tombol Lihat Detail pada beasiswa yang dipilih untuk melihat informasi, persyaratan, dan batas pendaftaran yang tersedia.',
+                },
+                {
+                  question: 'Apakah BeasiswaHub menyediakan rekomendasi beasiswa?',
+                  answer: 'Ya, BeasiswaHub menyediakan fitur Rekomendasi AI untuk membantu mahasiswa menemukan pilihan beasiswa berdasarkan informasi yang diberikan.',
+                },
+              ].map((faq, index) => (
+                <div
+                  key={index}
+                  className="overflow-hidden rounded-xl border border-[#E1E9F5] bg-white p-5 shadow-sm"
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveFaq(activeFaq === index ? null : index)
+                    }
+                    className="flex w-full items-center justify-between gap-4 text-left font-semibold text-[#172B4D]"
+                  >
+                    {faq.question}
+
+                    <span
+                      className={`h-2.5 w-2.5 shrink-0 border-b-2 border-r-2 border-[#294F98] transition-transform duration-500 ease-in-out ${
+                        activeFaq === index
+                          ? 'rotate-[225deg]'
+                          : 'rotate-45'
+                      }`}
+                    />
+                  </button>
+
+                  <div
+                    className="grid transition-[grid-template-rows,opacity] duration-500 ease-in-out"
+                    style={{
+                      gridTemplateRows: activeFaq === index ? '1fr' : '0fr',
+                      opacity: activeFaq === index ? 1 : 0,
+                    }}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pt-4 leading-relaxed text-[#687B96]">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
