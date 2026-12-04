@@ -59,23 +59,27 @@ const statistics = [
 ]
 
   const beasiswaSegeraBerakhir = [...beasiswa]
-    .filter((item) => {
-      if (!item.deadline) return false
+  .filter((item) => {
+    if (!item.deadline) return false
 
-      const tanggal = new Date(`${item.deadline}T00:00:00`)
+    const tanggal = new Date(`${item.deadline}T00:00:00`)
 
-      return !Number.isNaN(tanggal.getTime()) && tanggal >= hariIni
-    })
-    .sort(
-      (a, b) =>
-        new Date(`${a.deadline}T00:00:00`) -
-        new Date(`${b.deadline}T00:00:00`)
+    return (
+      !Number.isNaN(tanggal.getTime()) &&
+      tanggal >= hariIni
     )
-    .slice(0, 5)
+  })
+  .sort(
+    (a, b) =>
+      new Date(`${a.deadline}T00:00:00`) -
+      new Date(`${b.deadline}T00:00:00`)
+  )
+  .slice(0, 5)
 
   const beasiswaTerbaru = [...beasiswa]
-    .sort((a, b) => Number(b.id) - Number(a.id))
-    .slice(0, 5)
+  .filter((item) => getStatus(item.deadline) === 'Aktif')
+  .sort((a, b) => Number(b.id) - Number(a.id))
+  .slice(0, 5)
 
   const formatTanggal = (tanggal) => {
     if (!tanggal) return '-'
@@ -111,7 +115,7 @@ const statistics = [
 
   // Efek hover untuk setiap sel tabel
   const hoverCell =
-    'px-4 py-5 transition-all duration-200 ease-out group-hover:bg-[#EAF2FC] group-hover:shadow-[0_8px_18px_rgba(41,79,152,0.16)] group-hover:-translate-y-1'
+    'px-4 py-4'
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-8 md:px-10">
@@ -239,23 +243,33 @@ const statistics = [
           </div>
         ) : (
           <div className="mt-6 overflow-x-auto px-2 py-3">
-            <table className="w-full min-w-[550px] border-separate border-spacing-y-2 text-left text-sm">
+              <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
               <thead>
                 <tr className="text-[#687B96]">
-                  <th className="px-4 py-3 font-semibold">Nama Beasiswa</th>
-                  <th className="px-4 py-3 font-semibold">Penyelenggara</th>
-                  <th className="px-4 py-3 font-semibold">Batas Pendaftaran</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="w-[24%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Nama Beasiswa
+                  </th>
+                  <th className="w-[19%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Penyelenggara
+                  </th>
+                  <th className="w-[14%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Kategori
+                  </th>
+                  <th className="w-[17%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Tanggal Dimulai
+                  </th>
+                  <th className="w-[16%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Batas Pendaftaran
+                  </th>
+                  <th className="w-[10%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Status
+                  </th>
                 </tr>
               </thead>
-
               <tbody>
                 {beasiswaSegeraBerakhir.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="group cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:drop-shadow-[0_8px_8px_rgba(41,79,152,0.20)]"
-                  >
-                    <td className={`${hoverCell} rounded-l-xl font-semibold text-[#172B4D]`}>
+                  <tr key={item.id} className="border-b border-[#E1E9F5]">
+                    <td className={`${hoverCell} font-semibold text-[#172B4D]`}>
                       {item.nama}
                     </td>
 
@@ -263,11 +277,19 @@ const statistics = [
                       {item.penyelenggara}
                     </td>
 
+                    <td className={hoverCell}>
+                      {item.kategori}
+                    </td>
+
+                    <td className={`${hoverCell} text-[#526581]`}>
+                      {formatTanggal(item.tanggal_mulai)}
+                    </td>
+
                     <td className={`${hoverCell} text-[#526581]`}>
                       {formatTanggal(item.deadline)}
                     </td>
 
-                    <td className={`${hoverCell} rounded-r-xl`}>
+                    <td className={hoverCell}>
                       <StatusBadge status={getStatus(item.deadline)} />
                     </td>
                   </tr>
@@ -313,23 +335,33 @@ const statistics = [
           </div>
         ) : (
           <div className="mt-6 overflow-x-auto px-2 py-3">
-            <table className="w-full min-w-[550px] border-separate border-spacing-y-2 text-left text-sm">
+              <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
               <thead>
                 <tr className="text-[#687B96]">
-                  <th className="px-4 py-3 font-semibold">Nama Beasiswa</th>
-                  <th className="px-4 py-3 font-semibold">Penyelenggara</th>
-                  <th className="px-4 py-3 font-semibold">Kategori</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="w-[24%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Nama Beasiswa
+                  </th>
+                  <th className="w-[19%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Penyelenggara
+                  </th>
+                  <th className="w-[14%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Kategori
+                  </th>
+                  <th className="w-[17%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Tanggal Dimulai
+                  </th>
+                  <th className="w-[16%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Batas Pendaftaran
+                  </th>
+                  <th className="w-[10%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+                    Status
+                  </th>
                 </tr>
               </thead>
-
               <tbody>
                 {beasiswaTerbaru.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="group cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:drop-shadow-[0_8px_8px_rgba(41,79,152,0.20)]"
-                  >
-                    <td className={`${hoverCell} rounded-l-xl font-semibold text-[#172B4D]`}>
+                  <tr key={item.id} className="border-b border-[#E1E9F5]">
+                    <td className={`${hoverCell} font-semibold text-[#172B4D]`}>
                       {item.nama}
                     </td>
 
@@ -337,11 +369,19 @@ const statistics = [
                       {item.penyelenggara}
                     </td>
 
-                    <td className={`${hoverCell} text-[#526581]`}>
+                    <td className={hoverCell}>
                       {item.kategori}
                     </td>
 
-                    <td className={`${hoverCell} rounded-r-xl`}>
+                    <td className={`${hoverCell} text-[#526581]`}>
+                      {formatTanggal(item.tanggal_mulai)}
+                    </td>
+
+                    <td className={`${hoverCell} text-[#526581]`}>
+                      {formatTanggal(item.deadline)}
+                    </td>
+
+                    <td className={hoverCell}>
                       <StatusBadge status={getStatus(item.deadline)} />
                     </td>
                   </tr>

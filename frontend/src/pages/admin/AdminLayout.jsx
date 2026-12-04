@@ -6,7 +6,41 @@ function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [profileOpen, setProfileOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
   const profileRef = useRef(null)
+
+  // Membaca data profil admin dari localStorage
+  const [profilAdmin, setProfilAdmin] = useState(() => {
+    try {
+      const data = localStorage.getItem('adminProfil')
+      return data
+        ? JSON.parse(data)
+        : { nama: 'Administrator', email: 'admin@beasiswahub.com' }
+    } catch {
+      return { nama: 'Administrator', email: 'admin@beasiswahub.com' }
+    }
+  })
+
+  // Memperbarui profil ketika data disimpan dari halaman Pengaturan
+  useEffect(() => {
+    const updateProfil = () => {
+      try {
+        const data = localStorage.getItem('adminProfil')
+
+        if (data) {
+          setProfilAdmin(JSON.parse(data))
+        }
+      } catch (error) {
+        console.error('Gagal membaca profil admin:', error)
+      }
+    }
+
+    window.addEventListener('profilAdminUpdated', updateProfil)
+
+    return () => {
+      window.removeEventListener('profilAdminUpdated', updateProfil)
+    }
+  }, [])
 
   // Menutup dropdown jika area luar diklik
   useEffect(() => {
@@ -27,19 +61,18 @@ function AdminLayout() {
   }, [])
 
   const handleLogout = () => {
-  const konfirmasi = window.confirm(
-    'Apakah Anda yakin ingin keluar dari akun administrator?'
-  )
-
-  if (konfirmasi) {
     setProfileOpen(false)
+    setShowLogoutConfirm(true)
+  }
+
+  const konfirmasiLogout = () => {
+    setShowLogoutConfirm(false)
     setIsLoggingOut(true)
 
     window.setTimeout(() => {
       window.location.href = '/'
     }, 1000)
   }
-}
 
   return (
     <div className="min-h-screen bg-[#F4F7FC]">
@@ -65,61 +98,59 @@ function AdminLayout() {
           </p>
         </div>
 
-      
-      <nav className="mt-10 flex-1 space-y-3">
-        <NavLink
-          to="/admin"
-          end
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-xl px-4 py-3 font-semibold
-            transition-all duration-300 ease-in-out
-            hover:-translate-y-0.5 active:scale-[0.98]
-            ${
-              isActive
-                ? 'bg-white text-[#294F98] shadow-md'
-                : 'bg-[#365FA5] text-white hover:bg-[#426EB5] hover:shadow-md'
-            }`
-          }
-        >
-          <span className="text-lg"></span>
-          Dashboard
-        </NavLink>
+        <nav className="mt-10 flex-1 space-y-3">
+          <NavLink
+            to="/admin"
+            end
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-xl px-4 py-3 font-semibold
+              transition-all duration-300 ease-in-out
+              hover:-translate-y-0.5 active:scale-[0.98]
+              ${
+                isActive
+                  ? 'bg-white text-[#294F98] shadow-md'
+                  : 'bg-[#365FA5] text-white hover:bg-[#426EB5] hover:shadow-md'
+              }`
+            }
+          >
+            <span className="text-lg"></span>
+            Dashboard
+          </NavLink>
 
-        <NavLink
-          to="/admin/beasiswa"
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-xl px-4 py-3 font-semibold
-            transition-all duration-300 ease-in-out
-            hover:-translate-y-0.5 active:scale-[0.98]
-            ${
-              isActive
-                ? 'bg-white text-[#294F98] shadow-md'
-                : 'bg-[#365FA5] text-white hover:bg-[#426EB5] hover:shadow-md'
-            }`
-          }
-        >
-          <span className="text-lg"></span>
-          Data Beasiswa
-        </NavLink>
+          <NavLink
+            to="/admin/beasiswa"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-xl px-4 py-3 font-semibold
+              transition-all duration-300 ease-in-out
+              hover:-translate-y-0.5 active:scale-[0.98]
+              ${
+                isActive
+                  ? 'bg-white text-[#294F98] shadow-md'
+                  : 'bg-[#365FA5] text-white hover:bg-[#426EB5] hover:shadow-md'
+              }`
+            }
+          >
+            <span className="text-lg"></span>
+            Data Beasiswa
+          </NavLink>
 
-        <NavLink
-          to="/admin/pengaturan"
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-xl px-4 py-3 font-semibold
-            transition-all duration-300 ease-in-out
-            hover:-translate-y-0.5 active:scale-[0.98]
-            ${
-              isActive
-                ? 'bg-white text-[#294F98] shadow-md'
-                : 'bg-[#365FA5] text-white hover:bg-[#426EB5] hover:shadow-md'
-            }`
-          }
-        >
-          <span className="text-lg"></span>
-          Pengaturan
-        </NavLink>
-      </nav>
-
+          <NavLink
+            to="/admin/pengaturan"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-xl px-4 py-3 font-semibold
+              transition-all duration-300 ease-in-out
+              hover:-translate-y-0.5 active:scale-[0.98]
+              ${
+                isActive
+                  ? 'bg-white text-[#294F98] shadow-md'
+                  : 'bg-[#365FA5] text-white hover:bg-[#426EB5] hover:shadow-md'
+              }`
+            }
+          >
+            <span className="text-lg"></span>
+            Pengaturan
+          </NavLink>
+        </nav>
       </aside>
 
       {/* KONTEN UTAMA */}
@@ -173,10 +204,10 @@ function AdminLayout() {
 
               <div className="hidden text-left sm:block">
                 <p className="text-sm font-bold text-[#172B4D]">
-                  Super Admin
+                  {profilAdmin.nama}
                 </p>
                 <p className="text-xs text-[#687B96]">
-                  Administrator
+                  {profilAdmin.email}
                 </p>
               </div>
 
@@ -198,7 +229,6 @@ function AdminLayout() {
               </svg>
             </button>
 
-            
             {/* DROPDOWN PROFIL */}
             {profileOpen && (
               <div className="absolute right-0 top-full z-50 mt-3 w-72 overflow-hidden rounded-xl border border-[#E1E9F5] bg-white shadow-xl">
@@ -223,9 +253,9 @@ function AdminLayout() {
                       </svg>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <p className="font-bold text-[#172B4D]">
-                        Administrator
+                        {profilAdmin.nama}
                       </p>
                       <p className="text-xs text-[#687B96]">
                         BeasiswaHub
@@ -238,8 +268,8 @@ function AdminLayout() {
                     <p className="text-xs font-medium text-[#687B96]">
                       Username
                     </p>
-                    <p className="mt-1 font-semibold text-[#172B4D]">
-                      Super Admin
+                    <p className="mt-1 break-words font-semibold text-[#172B4D]">
+                      {profilAdmin.nama}
                     </p>
                   </div>
 
@@ -249,7 +279,7 @@ function AdminLayout() {
                       Email
                     </p>
                     <p className="mt-1 break-all font-semibold text-[#172B4D]">
-                      admin@gmail.com
+                      {profilAdmin.email}
                     </p>
                   </div>
                 </div>
@@ -278,21 +308,55 @@ function AdminLayout() {
                     Logout
                   </button>
                 </div>
-
               </div>
             )}
-
           </div>
         </header>
 
         <Outlet />
       </main>
+
+      {/* POPUP KONFIRMASI LOGOUT */}
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-2xl text-red-600">
+              !
+            </div>
+
+            <h2 className="mt-5 text-center text-xl font-bold text-[#172B4D]">
+              Konfirmasi Logout
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-relaxed text-[#687B96]">
+              Apakah Anda yakin ingin keluar dari akun administrator?
+            </p>
+
+            <div className="mt-7 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="flex-1 rounded-lg border border-[#DCE5F1] px-4 py-3 font-semibold text-[#526581] transition hover:bg-[#F4F7FC]"
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                onClick={konfirmasiLogout}
+                className="flex-1 rounded-lg bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700"
+              >
+                Ya, Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ANIMASI FADE LOGOUT */}
       <div
         className={`pointer-events-none fixed inset-0 z-[100] bg-black transition-opacity duration-[1200ms] ease-in-out ${
-          isLoggingOut
-            ? 'opacity-70'
-            : 'opacity-0'
+          isLoggingOut ? 'opacity-70' : 'opacity-0'
         }`}
       ></div>
     </div>

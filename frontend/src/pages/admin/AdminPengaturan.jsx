@@ -64,6 +64,10 @@ function AdminPengaturan() {
     e.preventDefault()
 
     localStorage.setItem('adminProfil', JSON.stringify(profil))
+
+    // Memberi tahu AdminLayout bahwa profil sudah diperbarui
+    window.dispatchEvent(new Event('profilAdminUpdated'))
+
     setEditProfil(false)
 
     tampilkanPesan('Profil admin berhasil disimpan!')

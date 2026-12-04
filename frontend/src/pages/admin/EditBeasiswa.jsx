@@ -1,56 +1,77 @@
 
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  getDetailBeasiswa,
+  editBeasiswa,
+} from '../../services/beasiswaService'
 
 function EditBeasiswa() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
-  const [formData, setFormData] = useState({
-    nama: '',
-    penyelenggara: '',
-    kategori: 'Internal',
-    deskripsi: '',
-    persyaratan: '',
-    manfaat: '',
-    dokumen: '',
-    deadline: '',
-    linkPendaftaran: '',
+  const [formData, setFormData] = useState(null)
+
+  // Mengambil detail beasiswa berdasarkan ID dari API
+  const {
+    data: beasiswa,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ['beasiswa', id],
+    queryFn: () => getDetailBeasiswa(id),
+    enabled: !!id,
   })
 
-  const [dataDitemukan, setDataDitemukan] = useState(false)
-
+  // Mengisi form ketika data berhasil ditemukan
   useEffect(() => {
-    const dataTersimpan = JSON.parse(
-      localStorage.getItem('daftarBeasiswa') || '[]'
-    )
-
-    const dataBeasiswa = dataTersimpan.find(
-      (item) => String(item.id) === id
-    )
-
-    if (dataBeasiswa) {
+    if (beasiswa) {
       setFormData({
-        nama: dataBeasiswa.nama || '',
-        penyelenggara: dataBeasiswa.penyelenggara || '',
-        kategori: dataBeasiswa.kategori || 'Internal',
-        deskripsi: dataBeasiswa.deskripsi || '',
-        persyaratan: Array.isArray(dataBeasiswa.persyaratan)
-          ? dataBeasiswa.persyaratan.join('\n')
-          : dataBeasiswa.persyaratan || '',
-        manfaat: Array.isArray(dataBeasiswa.manfaat)
-          ? dataBeasiswa.manfaat.join('\n')
-          : dataBeasiswa.manfaat || '',
-        dokumen: Array.isArray(dataBeasiswa.dokumen)
-          ? dataBeasiswa.dokumen.join('\n')
-          : dataBeasiswa.dokumen || '',
-        deadline: dataBeasiswa.deadline || '',
-        linkPendaftaran: dataBeasiswa.linkPendaftaran || '',
+        nama: beasiswa.nama || '',
+        penyelenggara: beasiswa.penyelenggara || '',
+        kategori: beasiswa.kategori || 'Internal',
+        deskripsi: beasiswa.deskripsi || '',
+        persyaratan: Array.isArray(beasiswa.persyaratan)
+          ? beasiswa.persyaratan.join('\n')
+          : beasiswa.persyaratan || '',
+        manfaat: Array.isArray(beasiswa.manfaat)
+          ? beasiswa.manfaat.join('\n')
+          : beasiswa.manfaat || '',
+        dokumen: Array.isArray(beasiswa.dokumen)
+          ? beasiswa.dokumen.join('\n')
+          : beasiswa.dokumen || '',
+        tanggal_mulai: beasiswa.tanggal_mulai || '',
+        deadline: beasiswa.deadline || '',
+        linkPendaftaran: beasiswa.link_pendaftaran || '',
+      })
+    }
+  }, [beasiswa])
+
+  // Menyimpan perubahan ke API
+  const mutation = useMutation({
+    mutationFn: (data) => editBeasiswa(id, data),
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['beasiswa'],
       })
 
-      setDataDitemukan(true)
-    }
-  }, [id])
+      navigate('/admin/beasiswa', {
+        state: {
+          pesan: 'Data beasiswa berhasil diperbarui!',
+        },
+      })
+    },
+
+    onError: (error) => {
+      window.alert(
+        error?.response?.data?.message ||
+        'Data beasiswa gagal diperbarui. Silakan coba lagi.'
+      )
+    },
+  })
 
   const handleChange = (e) => {
     setFormData({
@@ -62,39 +83,35 @@ function EditBeasiswa() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    const dataTersimpan = JSON.parse(
-      localStorage.getItem('daftarBeasiswa') || '[]'
-    )
+    const dataKirim = {
+      ...formData,
+      tanggal_mulai: formData.tanggal_mulai || null,
+      persyaratan: formData.persyaratan
+        .split('\n')
+        .filter((item) => item.trim()),
+      manfaat: formData.manfaat
+        .split('\n')
+        .filter((item) => item.trim()),
+      dokumen: formData.dokumen
+        .split('\n')
+        .filter((item) => item.trim()),
+      link_pendaftaran: formData.linkPendaftaran || null,
+    }
 
-    const dataTerbaru = dataTersimpan.map((item) =>
-      String(item.id) === id
-        ? {
-            ...item,
-            ...formData,
-            persyaratan: formData.persyaratan
-              .split('\n')
-              .filter((item) => item.trim()),
-            manfaat: formData.manfaat
-              .split('\n')
-              .filter((item) => item.trim()),
-            dokumen: formData.dokumen
-              .split('\n')
-              .filter((item) => item.trim()),
-          }
-        : item
-    )
+    delete dataKirim.linkPendaftaran
 
-    localStorage.setItem(
-      'daftarBeasiswa',
-      JSON.stringify(dataTerbaru)
-    )
-
-    alert('Data beasiswa berhasil diperbarui!')
-
-    navigate('/admin/beasiswa')
+    mutation.mutate(dataKirim)
   }
 
-  if (!dataDitemukan) {
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4F7FC] px-6 py-16 text-center text-[#687B96]">
+        Memuat data beasiswa...
+      </div>
+    )
+  }
+
+  if (isError || !beasiswa) {
     return (
       <div className="min-h-screen bg-[#F4F7FC] px-6 py-16">
         <div className="mx-auto max-w-xl rounded-2xl bg-white p-8 text-center shadow-sm">
@@ -116,6 +133,8 @@ function EditBeasiswa() {
       </div>
     )
   }
+
+  if (!formData) return null
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-10">
@@ -139,38 +158,31 @@ function EditBeasiswa() {
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-6">
 
-            <div>
-              <label className="mb-2 block font-semibold text-[#172B4D]">
-                Nama Beasiswa
-              </label>
-              <input
-                type="text"
-                name="nama"
-                value={formData.nama}
-                onChange={handleChange}
-                required
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
-              />
-            </div>
+            {[
+              { label: 'Nama Beasiswa', name: 'nama', required: true },
+              { label: 'Nama Penyelenggara', name: 'penyelenggara', required: true },
+            ].map((field) => (
+              <div key={field.name}>
+                <label className="mb-2 block font-semibold text-[#172B4D]">
+                  {field.label}
+                </label>
 
-            <div>
-              <label className="mb-2 block font-semibold text-[#172B4D]">
-                Nama Penyelenggara
-              </label>
-              <input
-                type="text"
-                name="penyelenggara"
-                value={formData.penyelenggara}
-                onChange={handleChange}
-                required
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
-              />
-            </div>
+                <input
+                  type="text"
+                  name={field.name}
+                  value={formData[field.name]}
+                  onChange={handleChange}
+                  required={field.required}
+                  className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                />
+              </div>
+            ))}
 
             <div>
               <label className="mb-2 block font-semibold text-[#172B4D]">
                 Kategori Beasiswa
               </label>
+
               <select
                 name="kategori"
                 value={formData.kategori}
@@ -182,78 +194,57 @@ function EditBeasiswa() {
               </select>
             </div>
 
-            <div>
-              <label className="mb-2 block font-semibold text-[#172B4D]">
-                Deskripsi Beasiswa
-              </label>
-              <textarea
-                name="deskripsi"
-                value={formData.deskripsi}
-                onChange={handleChange}
-                required
-                rows="4"
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
-              />
-            </div>
+            {[
+              { label: 'Deskripsi Beasiswa', name: 'deskripsi', rows: 4, required: true },
+              { label: 'Persyaratan', name: 'persyaratan', rows: 4, required: true },
+              { label: 'Manfaat Beasiswa', name: 'manfaat', rows: 3, required: true },
+              { label: 'Dokumen yang Dibutuhkan', name: 'dokumen', rows: 4, required: true },
+            ].map((field) => (
+              <div key={field.name}>
+                <label className="mb-2 block font-semibold text-[#172B4D]">
+                  {field.label}
+                </label>
+
+                <textarea
+                  name={field.name}
+                  value={formData[field.name]}
+                  onChange={handleChange}
+                  required={field.required}
+                  rows={field.rows}
+                  placeholder={
+                    field.name === 'deskripsi'
+                      ? ''
+                      : 'Tuliskan satu item per baris...'
+                  }
+                  className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                />
+
+                {field.name !== 'deskripsi' && (
+                  <p className="mt-2 text-sm text-[#8795A8]">
+                    Pisahkan setiap item dengan menekan Enter.
+                  </p>
+                )}
+              </div>
+            ))}
 
             <div>
               <label className="mb-2 block font-semibold text-[#172B4D]">
-                Persyaratan
+                Tanggal Dimulai
               </label>
-              <textarea
-                name="persyaratan"
-                value={formData.persyaratan}
+              <input
+                type="date"
+                name="tanggal_mulai"
+                value={formData.tanggal_mulai}
                 onChange={handleChange}
-                required
-                rows="4"
-                placeholder="Tuliskan satu persyaratan per baris..."
                 className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
               />
-              <p className="mt-2 text-sm text-[#8795A8]">
-                Pisahkan setiap persyaratan dengan menekan Enter.
-              </p>
-            </div>
-
-            <div>
-              <label className="mb-2 block font-semibold text-[#172B4D]">
-                Manfaat Beasiswa
-              </label>
-              <textarea
-                name="manfaat"
-                value={formData.manfaat}
-                onChange={handleChange}
-                required
-                rows="3"
-                placeholder="Tuliskan satu manfaat per baris..."
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
-              />
-              <p className="mt-2 text-sm text-[#8795A8]">
-                Pisahkan setiap manfaat dengan menekan Enter.
-              </p>
-            </div>
-
-            <div>
-              <label className="mb-2 block font-semibold text-[#172B4D]">
-                Dokumen yang Dibutuhkan
-              </label>
-              <textarea
-                name="dokumen"
-                value={formData.dokumen}
-                onChange={handleChange}
-                required
-                rows="4"
-                placeholder="Tuliskan satu dokumen per baris..."
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
-              />
-              <p className="mt-2 text-sm text-[#8795A8]">
-                Pisahkan setiap dokumen dengan menekan Enter.
-              </p>
             </div>
 
             <div>
               <label className="mb-2 block font-semibold text-[#172B4D]">
                 Batas Pendaftaran
               </label>
+
               <input
                 type="date"
                 name="deadline"
@@ -267,6 +258,7 @@ function EditBeasiswa() {
               <label className="mb-2 block font-semibold text-[#172B4D]">
                 Link Pendaftaran
               </label>
+
               <input
                 type="url"
                 name="linkPendaftaran"
@@ -280,9 +272,10 @@ function EditBeasiswa() {
             <div className="flex flex-wrap gap-3 pt-4">
               <button
                 type="submit"
-                className="rounded-lg bg-[#294F98] px-7 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
+                disabled={mutation.isPending}
+                className="rounded-lg bg-[#294F98] px-7 py-3 font-semibold text-white transition hover:bg-[#1F3F7D] disabled:opacity-60"
               >
-                Simpan Perubahan
+                {mutation.isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
               </button>
 
               <Link
