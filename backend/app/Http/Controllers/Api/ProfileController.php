@@ -9,7 +9,6 @@ use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
-    // Menampilkan profil milik mahasiswa yang login
     public function index(Request $request)
     {
         $profiles = Profile::with('user')
@@ -24,7 +23,6 @@ class ProfileController extends Controller
         ], 200);
     }
 
-    // Membuat profil mahasiswa
     public function store(Request $request)
     {
         $userId = $request->user()->id;
@@ -42,7 +40,7 @@ class ProfileController extends Controller
             'program_studi' => 'required|string|max:255',
             'semester' => 'required|integer|min:1|max:14',
             'ipk' => 'nullable|numeric|min:0|max:4',
-            'nominal_ukt' => 'nullable|numeric|min:0',
+            'nominal_ukt' => 'nullable|integer|min:0|max:100000000',
             'prestasi' => 'nullable|array',
             'prestasi.*' => 'string',
             'pengalaman_organisasi' => 'nullable|array',
@@ -51,10 +49,15 @@ class ProfileController extends Controller
             'minat.*' => 'string',
         ]);
 
+        $validated['ukt'] = $validated['nominal_ukt'] ?? null;
+        unset($validated['nominal_ukt']);
+
         $profile = Profile::create([
             ...$validated,
             'user_id' => $userId,
         ]);
+
+        $profile->load('user');
 
         return response()->json([
             'success' => true,
@@ -63,7 +66,6 @@ class ProfileController extends Controller
         ], 201);
     }
 
-    // Menampilkan detail profil milik sendiri
     public function show(Request $request, string $id)
     {
         $profile = Profile::with('user')
@@ -77,7 +79,6 @@ class ProfileController extends Controller
         ], 200);
     }
 
-    // Memperbarui profil milik sendiri
     public function update(Request $request, string $id)
     {
         $profile = Profile::where('user_id', $request->user()->id)
@@ -95,16 +96,22 @@ class ProfileController extends Controller
             'program_studi' => 'sometimes|required|string|max:255',
             'semester' => 'sometimes|required|integer|min:1|max:14',
             'ipk' => 'sometimes|nullable|numeric|min:0|max:4',
-            'nominal_ukt' => 'sometimes|nullable|numeric|min:0',
-            'prestasi' => 'nullable|array',
+            'nominal_ukt' => 'sometimes|nullable|integer|min:0|max:100000000',
+            'prestasi' => 'sometimes|nullable|array',
             'prestasi.*' => 'string',
-            'pengalaman_organisasi' => 'nullable|array',
+            'pengalaman_organisasi' => 'sometimes|nullable|array',
             'pengalaman_organisasi.*' => 'string',
-            'minat' => 'nullable|array',
+            'minat' => 'sometimes|nullable|array',
             'minat.*' => 'string',
         ]);
 
+        if (array_key_exists('nominal_ukt', $validated)) {
+            $validated['ukt'] = $validated['nominal_ukt'];
+            unset($validated['nominal_ukt']);
+        }
+
         $profile->update($validated);
+        $profile->load('user');
 
         return response()->json([
             'success' => true,
@@ -113,7 +120,6 @@ class ProfileController extends Controller
         ], 200);
     }
 
-    // Menghapus profil milik sendiri
     public function destroy(Request $request, string $id)
     {
         $profile = Profile::where('user_id', $request->user()->id)

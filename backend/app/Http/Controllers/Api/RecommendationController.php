@@ -75,12 +75,12 @@ class RecommendationController extends Controller
             })->values();
 
             // 5. Mengambil data profil mahasiswa
-            $dataProfil = [
+           $dataProfil = [
                 'fakultas' => $profile->fakultas,
                 'program_studi' => $profile->program_studi,
                 'semester' => $profile->semester,
                 'ipk' => $profile->ipk,
-                'ukt' => $profile->ukt,
+                'nominal_ukt' => $profile->ukt,
                 'prestasi' => $profile->prestasi ?? [],
                 'pengalaman_organisasi' => $profile->pengalaman_organisasi ?? [],
                 'minat' => $profile->minat ?? [],
