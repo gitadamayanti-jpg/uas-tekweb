@@ -1,8 +1,10 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import {useAuth} from '../../contexts/AuthContext'
 
 function AdminLayout() {
+  const { logout } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [profileOpen, setProfileOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -65,12 +67,18 @@ function AdminLayout() {
     setShowLogoutConfirm(true)
   }
 
-  const konfirmasiLogout = () => {
-    setShowLogoutConfirm(false)
-    setIsLoggingOut(true)
+  const konfirmasiLogout = async () => {
+  setShowLogoutConfirm(false)
+  setIsLoggingOut(true)
 
-    window.setTimeout(() => {
-      window.location.href = '/'
+  try {
+    await logout()
+  } catch (error) {
+    console.error('Gagal logout:', error)
+  }
+
+  window.setTimeout(() => {
+    window.location.href = '/'
     }, 1000)
   }
 
