@@ -249,7 +249,9 @@ function RekomendasiAI() {
               </div>
             ) : (
               <div className="mt-6 space-y-4">
-                {hasilRekomendasi.map((item) => (
+                {[...hasilRekomendasi]
+                  .sort((a, b) => Number(b.memenuhi) - Number(a.memenuhi))
+                  .map((item) => (
                   <div
                     key={item.beasiswa_id}
                     className="rounded-xl border border-gray-200 p-5"

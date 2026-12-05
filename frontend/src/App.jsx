@@ -5,7 +5,8 @@ import Navbar from './components/Navbar'
 import ScholarshipSection from './components/ScholarshipSection'
 import ScholarshipList from './components/ScholarshipList'
 import campusImage from './assets/tampilan-kampus2.png'
-import { useState } from 'react'
+import maskotAI from './assets/maskot ai.png'
+import { useEffect, useState } from 'react'
 
 function App() {
   const [activeFaq, setActiveFaq] = useState(null)
@@ -14,6 +15,26 @@ function App() {
   sessionStorage.removeItem('pageTransition')
   return shouldAnimate === 'true'
 })
+
+      useEffect(() => {
+        const savedPosition = sessionStorage.getItem('beasiswaScrollPosition')
+
+        if (savedPosition !== null) {
+          const position = Number(savedPosition)
+
+          window.history.scrollRestoration = 'manual'
+
+          requestAnimationFrame(() => {
+            window.scrollTo({
+              top: position,
+              behavior: 'instant',
+            })
+
+            sessionStorage.removeItem('beasiswaScrollPosition')
+          })
+        }
+      }, [])
+
   return (
 <div className={`min-h-screen bg-[#F4F7FC] ${animatePage ? 'animate-[fadeIn_0.35s_ease-out]' : ''}`}>
   <Navbar />
@@ -309,6 +330,8 @@ function App() {
         </section>
       </main>
 
+
+
       {/* FOOTER */}
       <footer className="bg-[#294F98] px-8 py-8 text-center text-white">
         <h2 className="text-xl font-bold">
@@ -323,6 +346,47 @@ function App() {
           © 2026 BeasiswaHub. Universitas Pendidikan Ganesha.
         </p>
       </footer>
+
+      {/* AI RECOMMENDATION MELAYANG */}
+      <div className="group fixed bottom-6 right-6 z-50">
+
+        {/* KARTU AI */}
+        <Link
+          to="/mahasiswa/rekomendasi"
+          className="absolute right-[72px] bottom-[-2px] z-0 flex h-36 w-[300px] max-w-[calc(100vw-32px)] origin-right scale-75 translate-x-5 items-center overflow-hidden rounded-[30px] border-2 border-[#DCE7FF] bg-gradient-to-r from-white to-[#F4F7FF] shadow-[0_8px_25px_rgba(41,79,152,0.18)] opacity-0 invisible transition-all duration-400 ease-out group-hover:visible group-hover:scale-100 group-hover:translate-x-0 group-hover:opacity-100"
+        >
+
+          <div className="flex w-[280px] shrink-0 flex-col justify-center px-5 py-4">
+
+            <h3 className="mb-2 flex items-center gap-2 text-base font-bold text-[#294F98]">
+              <span className="text-yellow-400">✦</span>
+              AI Recommendation
+            </h3>
+
+            <p className="mb-3 text-sm font-medium leading-relaxed text-[#34466C]">
+              Anda bingung mencari beasiswa yang cocok?
+            </p>
+
+            <span className="self-center inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#294F98] px-5 py-2.5 text-xs font-bold text-white shadow-md transition-all duration-200 ease-out hover:scale-110 hover:bg-[#365FB0] hover:shadow-xl active:scale-95">
+              Klik di sini untuk mencoba →
+            </span>
+
+          </div>
+        </Link>
+
+        {/* MASKOT */}
+        <Link
+          to="/mahasiswa/rekomendasi"
+          title="AI Recommendation"
+          className="relative z-10 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-[#DCE8FA] bg-white shadow-[0_5px_20px_rgba(41,79,152,0.20)] transition-transform duration-300 hover:scale-105"  >
+          <img
+            src={maskotAI}
+            alt="Maskot AI BeasiswaHub"
+            className="h-full w-full scale-110 object-contain"
+          />
+        </Link>
+
+      </div>
     </div>
   )
 }

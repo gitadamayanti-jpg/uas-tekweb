@@ -104,9 +104,15 @@ function ScholarshipList() {
                   key={item.id}
                   className="flex flex-col rounded-2xl border border-[#E1E9F5] bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                 >
-                  <span className="w-fit rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-bold text-[#294F98]">
-                    {item.kategori}
-                  </span>
+              <span
+                className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${
+                  item.kategori?.toLowerCase() === 'internal'
+                    ? 'bg-[#244783] text-white'
+                    : 'bg-[#EAF2FC] text-[#3975C6]'
+                }`}
+              >
+                {item.kategori}
+              </span>
 
                   <h3 className="mt-5 text-xl font-bold text-[#172B4D]">
                     {item.nama}
@@ -123,6 +129,12 @@ function ScholarshipList() {
                   {/* TOMBOL DETAIL */}
                   <Link
                     to={`/beasiswa/${item.id}`}
+                    onClick={() => {
+                      sessionStorage.setItem(
+                        'beasiswaScrollPosition',
+                        window.scrollY.toString()
+                      )
+                    }}
                     className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#294F98] px-5 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
                   >
                     Lihat Detail →

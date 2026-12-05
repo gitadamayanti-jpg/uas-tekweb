@@ -1,4 +1,3 @@
-
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getDetailBeasiswa } from '../../services/beasiswaService'
@@ -58,6 +57,17 @@ function DetailBeasiswa() {
   const daftarDokumen = Array.isArray(beasiswa.dokumen)
     ? beasiswa.dokumen
     : []
+
+  const formatTanggal = (tanggal) => {
+  if (!tanggal) return 'Belum ada informasi tanggal.'
+
+  const [tahun, bulan, hari] = tanggal.split('-')
+  return new Date(tahun, bulan - 1, hari).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-12">
@@ -155,13 +165,26 @@ function DetailBeasiswa() {
             )}
           </section>
 
-          <div className="mt-8 rounded-xl bg-[#EAF2FC] p-5">
-            <h2 className="font-bold text-[#172B4D]">
-              Batas Pendaftaran
-            </h2>
-            <p className="mt-2 text-[#526581]">
-              {beasiswa.deadline || 'Belum ada informasi batas pendaftaran.'}
-            </p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+
+            <div className="rounded-xl bg-[#EAF2FC] p-5">
+              <h2 className="font-bold text-[#172B4D]">
+                Tanggal Mulai
+              </h2>
+              <p className="mt-2 text-[#526581]">
+                {formatTanggal(beasiswa.tanggal_mulai)}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#EAF2FC] p-5">
+              <h2 className="font-bold text-[#172B4D]">
+                Batas Pendaftaran
+              </h2>
+              <p className="mt-2 text-[#526581]">
+                {formatTanggal(beasiswa.deadline)}
+              </p>
+            </div>
+
           </div>
 
           {beasiswa.link_pendaftaran && (
