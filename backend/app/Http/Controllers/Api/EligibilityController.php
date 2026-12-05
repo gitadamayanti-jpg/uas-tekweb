@@ -18,14 +18,12 @@ class EligibilityController extends Controller
 
     public function index(Request $request)
     {
-        $profile = Profile::where('user_id', $request->user()->id)
-            ->first();
+        $profile = Profile::where('user_id', $request->user()->id)->first();
 
-        // Periksa apakah profil sudah tersedia
         if (!$profile) {
             return response()->json([
                 'success' => false,
-                'message' => 'Silakan lengkapi data terlebih dahulu.',
+                'message' => 'Silakan lengkapi data profil terlebih dahulu.',
                 'profile_exists' => false,
                 'data_belum_lengkap' => [
                     'nim',
@@ -38,8 +36,6 @@ class EligibilityController extends Controller
             ], 200);
         }
 
-        // Periksa kelengkapan data wajib
-        // Nominal UKT bersifat opsional
         $dataBelumLengkap = [];
 
         $dataWajib = [
@@ -56,35 +52,50 @@ class EligibilityController extends Controller
             }
         }
 
-        // Minat wajib dipilih minimal satu
         if (empty($profile->minat)) {
             $dataBelumLengkap[] = 'Minat';
         }
 
-        // Jika masih ada data yang belum lengkap
         if (!empty($dataBelumLengkap)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Lengkapi data terlebih dahulu sebelum menggunakan rekomendasi beasiswa.',
+                'message' => 'Lengkapi data profil terlebih dahulu sebelum menggunakan pencocokan beasiswa.',
                 'profile_exists' => true,
                 'data_belum_lengkap' => $dataBelumLengkap,
             ], 200);
         }
 
-        // Jalankan pencocokan beasiswa
         $hasil = $this->eligibilityService->checkAll($profile);
 
+        $ringkasan = [
+            'memenuhi_syarat' => 0,
+            'berpotensi_memenuhi' => 0,
+            'belum_memenuhi' => 0,
+            'belum_dapat_dievaluasi' => 0,
+        ];
+
+        foreach ($hasil as $item) {
+            $status = $item['status_kelayakan'] ?? null;
+
+            if (isset($ringkasan[$status])) {
+                $ringkasan[$status]++;
+            }
+        }
+
         return response()->json([
-            'success' => true,
-            'message' => 'Hasil rekomendasi beasiswa berhasil ditampilkan.',
-            'profile_exists' => true,
-            'data' => [
-                'total_beasiswa' => count($hasil),
-                'memenuhi_syarat' => count(
-                    array_filter($hasil, fn ($item) => $item['memenuhi'])
-                ),
-                'hasil_pencocokan' => $hasil,
-            ],
-        ], 200);
-    }
+    'success' => true,
+    'message' => 'Hasil pencocokan beasiswa berhasil ditampilkan.',
+    'profile_exists' => true,
+    'data' => [
+        'total_beasiswa' => count($hasil),
+        'ringkasan' => [
+            'memenuhi_syarat' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'memenuhi_syarat')),
+            'berpotensi_memenuhi' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'berpotensi_memenuhi')),
+            'belum_memenuhi' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'belum_memenuhi')),
+            'belum_dapat_dievaluasi' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'belum_dapat_dievaluasi')),
+        ],
+        'rekomendasi' => $hasil,
+        ],
+    ]);
+}
 }
