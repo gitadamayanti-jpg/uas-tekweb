@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import logoUndiksha from '../../assets/logoundiksha.png'
 
 function MahasiswaDashboard() {
   const navigate = useNavigate()
@@ -29,23 +30,31 @@ function MahasiswaDashboard() {
 
   return (
   <div className="animate-[fadeIn_0.35s_ease-out] min-h-screen bg-[#F4F7FC]">
-
+      
       {/* NAVBAR */}
-      <nav className="bg-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link to="/" className="text-2xl font-bold text-[#294F98]">
-            BeasiswaHub
+      <nav className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+
+          {/* LOGO DAN NAMA WEBSITE */}
+          <Link to="/" className="flex items-center gap-3">
+            <img
+              src={logoUndiksha}
+              alt="Logo Undiksha"
+              className="h-12 w-12 object-contain"
+            />
+
+            <span className="text-2xl font-bold text-[#294F98]">
+              BeasiswaHub
+            </span>
           </Link>
 
-          <div className="flex items-center gap-5">
-
-            <button
-              onClick={handleLogout}
-              className="rounded-lg bg-red-50 px-4 py-2 font-semibold text-red-600 transition hover:bg-red-100"
-            >
-              Keluar
-            </button>
-          </div>
+          {/* TOMBOL KELUAR */}
+          <button
+            onClick={handleLogout}
+            className="rounded-lg bg-red-50 px-4 py-2 font-semibold text-red-600 transition hover:bg-red-100"
+          >
+            Keluar
+          </button>
         </div>
       </nav>
 

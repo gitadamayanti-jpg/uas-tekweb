@@ -39,5 +39,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/eligibility', [EligibilityController::class, 'index']);
 
     Route::get('/recommendation', [RecommendationController::class, 'index']);
+    
 });
 });

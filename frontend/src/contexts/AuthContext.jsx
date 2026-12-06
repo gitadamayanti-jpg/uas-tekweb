@@ -1,5 +1,4 @@
-
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
 import api from '../services/api'
 
 const AuthContext = createContext(null)
@@ -17,6 +16,38 @@ export function AuthProvider({ children }) {
   })
 
   const [loading, setLoading] = useState(false)
+
+  // Mengambil data pengguna dari Laravel
+    const getUser = async () => {
+      try {
+        const response = await api.get('/user')
+        const userData = response.data
+
+        localStorage.setItem('user', JSON.stringify(userData))
+        setUser(userData)
+
+        return userData
+      } catch (error) {
+        if (error.response?.status === 401) {
+          localStorage.removeItem('token')
+          localStorage.removeItem('user')
+          setUser(null)
+        }
+
+        throw error
+      }
+    }
+
+    // Memeriksa sesi login saat aplikasi pertama kali dibuka
+      useEffect(() => {
+        const token = localStorage.getItem('token')
+
+        if (token) {
+          getUser().catch(() => {
+            console.log('Sesi login tidak ditemukan atau sudah berakhir.')
+          })
+        }
+      }, [])
 
   // LOGIN ADMIN DAN MAHASISWA
   const login = async (email, password) => {
