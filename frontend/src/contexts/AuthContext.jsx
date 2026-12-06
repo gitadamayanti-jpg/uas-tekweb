@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import api from '../services/api'
 import { AuthContext } from './AuthContextValue'
@@ -13,7 +14,10 @@ export function AuthProvider({ children }) {
       return null
     }
   })
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')))
+
+  const [loading, setLoading] = useState(() =>
+    Boolean(localStorage.getItem('token'))
+  )
 
   // Validasi sesi tersimpan saat aplikasi dibuka kembali.
   useEffect(() => {
@@ -52,12 +56,18 @@ export function AuthProvider({ children }) {
       const response = await api.post('/login', { email, password })
       const { data, token } = response.data
 
-      if (!token || !data) throw new Error('Data login dari server tidak lengkap.')
-      if (!['admin', 'mahasiswa'].includes(data.role)) throw new Error('Role pengguna tidak dikenali.')
+      if (!token || !data) {
+        throw new Error('Data login dari server tidak lengkap.')
+      }
+
+      if (!['admin', 'mahasiswa'].includes(data.role)) {
+        throw new Error('Role pengguna tidak dikenali.')
+      }
 
       localStorage.setItem('token', token)
       localStorage.setItem('user', JSON.stringify(data))
       setUser(data)
+
       return data
     } finally {
       setLoading(false)
@@ -74,6 +84,7 @@ export function AuthProvider({ children }) {
         password,
         password_confirmation,
       })
+
       return response.data
     } finally {
       setLoading(false)
@@ -82,7 +93,9 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      if (localStorage.getItem('token')) await api.post('/logout')
+      if (localStorage.getItem('token')) {
+        await api.post('/logout')
+      }
     } finally {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
