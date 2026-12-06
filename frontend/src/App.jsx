@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 
 function App() {
   const [activeFaq, setActiveFaq] = useState(null)
-  const [animatePage, setAnimatePage] = useState(() => {
+  const [animatePage] = useState(() => {
   const shouldAnimate = sessionStorage.getItem('pageTransition')
   sessionStorage.removeItem('pageTransition')
   return shouldAnimate === 'true'

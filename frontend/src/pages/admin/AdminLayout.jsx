@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
-import {useAuth} from '../../contexts/AuthContext'
+import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
 
 function AdminLayout() {
   const { logout } = useAuth()

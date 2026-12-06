@@ -1,18 +1,20 @@
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   getDetailBeasiswa,
   editBeasiswa,
 } from '../../services/beasiswaService'
+import KriteriaBeasiswaFields from '../../components/KriteriaBeasiswaFields'
+import { kriteriaToForm, kriteriaToPayload } from '../../utils/kriteriaBeasiswa'
 
 function EditBeasiswa() {
   const { id } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const [formData, setFormData] = useState(null)
+  const [formOverrides, setFormOverrides] = useState(null)
 
   // Mengambil detail beasiswa berdasarkan ID dari API
   const {
@@ -25,29 +27,26 @@ function EditBeasiswa() {
     enabled: !!id,
   })
 
-  // Mengisi form ketika data berhasil ditemukan
-  useEffect(() => {
-    if (beasiswa) {
-      setFormData({
-        nama: beasiswa.nama || '',
-        penyelenggara: beasiswa.penyelenggara || '',
-        kategori: beasiswa.kategori || 'Internal',
-        deskripsi: beasiswa.deskripsi || '',
-        persyaratan: Array.isArray(beasiswa.persyaratan)
-          ? beasiswa.persyaratan.join('\n')
-          : beasiswa.persyaratan || '',
-        manfaat: Array.isArray(beasiswa.manfaat)
-          ? beasiswa.manfaat.join('\n')
-          : beasiswa.manfaat || '',
-        dokumen: Array.isArray(beasiswa.dokumen)
-          ? beasiswa.dokumen.join('\n')
-          : beasiswa.dokumen || '',
-        tanggal_mulai: beasiswa.tanggal_mulai || '',
-        deadline: beasiswa.deadline || '',
-        linkPendaftaran: beasiswa.link_pendaftaran || '',
-      })
-    }
-  }, [beasiswa])
+  // Nilai awal form diturunkan dari query; state hanya menyimpan perubahan pengguna.
+  const formData = formOverrides ?? (beasiswa ? {
+    nama: beasiswa.nama || '',
+    penyelenggara: beasiswa.penyelenggara || '',
+    kategori: beasiswa.kategori || 'Internal',
+    deskripsi: beasiswa.deskripsi || '',
+    kriteria: kriteriaToForm(beasiswa.kriteria || {}),
+    persyaratan: Array.isArray(beasiswa.persyaratan)
+      ? beasiswa.persyaratan.join('\n')
+      : beasiswa.persyaratan || '',
+    manfaat: Array.isArray(beasiswa.manfaat)
+      ? beasiswa.manfaat.join('\n')
+      : beasiswa.manfaat || '',
+    dokumen: Array.isArray(beasiswa.dokumen)
+      ? beasiswa.dokumen.join('\n')
+      : beasiswa.dokumen || '',
+    tanggal_mulai: beasiswa.tanggal_mulai || '',
+    deadline: beasiswa.deadline || '',
+    linkPendaftaran: beasiswa.link_pendaftaran || '',
+  } : null)
 
   // Menyimpan perubahan ke API
   const mutation = useMutation({
@@ -74,7 +73,7 @@ function EditBeasiswa() {
   })
 
   const handleChange = (e) => {
-    setFormData({
+    setFormOverrides({
       ...formData,
       [e.target.name]: e.target.value,
     })
@@ -86,6 +85,7 @@ function EditBeasiswa() {
     const dataKirim = {
       ...formData,
       tanggal_mulai: formData.tanggal_mulai || null,
+      kriteria: kriteriaToPayload(formData.kriteria),
       persyaratan: formData.persyaratan
         .split('\n')
         .filter((item) => item.trim()),
@@ -193,6 +193,11 @@ function EditBeasiswa() {
                 <option value="Eksternal">Eksternal Undiksha</option>
               </select>
             </div>
+
+            <KriteriaBeasiswaFields
+              value={formData.kriteria}
+              onChange={(kriteria) => setFormOverrides((prev) => ({ ...(prev ?? formData), kriteria }))}
+            />
 
             {[
               { label: 'Deskripsi Beasiswa', name: 'deskripsi', rows: 4, required: true },

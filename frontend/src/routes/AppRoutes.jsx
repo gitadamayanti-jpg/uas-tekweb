@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 
 import App from '../App'
 import DetailBeasiswa from '../pages/user/DetailBeasiswa'
@@ -18,7 +18,15 @@ import AdminLayout from '../pages/admin/AdminLayout'
 import AdminPengaturan from '../pages/admin/AdminPengaturan'
 
 function ProtectedRoute({ allowedRole, children }) {
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] text-[#526581]">
+        Memeriksa sesi login...
+      </div>
+    )
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/" replace />

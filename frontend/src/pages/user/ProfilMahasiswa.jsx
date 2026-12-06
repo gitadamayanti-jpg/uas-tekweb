@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../../contexts/AuthContext'
-import api from '../../services/api'
+import { useAuth } from '../../hooks/useAuth'
+import { getProfile } from '../../services/profileService'
 
 function ProfilMahasiswa() {
   const { user } = useAuth()
@@ -12,12 +12,8 @@ function ProfilMahasiswa() {
   useEffect(() => {
     const ambilProfil = async () => {
       try {
-        const response = await api.get('/profiles')
-        const data = response.data.data
-
-        if (data && data.length > 0) {
-          setProfil(data[0])
-        }
+        const data = await getProfile()
+        setProfil(data)
       } catch (error) {
         console.error('Gagal mengambil profil:', error)
       } finally {

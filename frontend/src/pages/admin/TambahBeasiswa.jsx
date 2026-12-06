@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { tambahBeasiswa } from '../../services/beasiswaService'
+import KriteriaBeasiswaFields from '../../components/KriteriaBeasiswaFields'
+import { kriteriaToPayload } from '../../utils/kriteriaBeasiswa'
 
 function TambahBeasiswa() {
   const navigate = useNavigate()
@@ -13,6 +15,7 @@ function TambahBeasiswa() {
     penyelenggara: '',
     kategori: 'Internal',
     deskripsi: '',
+    kriteria: {},
     persyaratan: '',
     manfaat: '',
     dokumen: '',
@@ -46,6 +49,7 @@ function TambahBeasiswa() {
       penyelenggara: formData.penyelenggara,
       kategori: formData.kategori,
       deskripsi: formData.deskripsi,
+      kriteria: kriteriaToPayload(formData.kriteria),
       persyaratan: formData.persyaratan
         .split('\n')
         .map((item) => item.trim())
@@ -148,6 +152,11 @@ function TambahBeasiswa() {
                 className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
               />
             </div>
+
+            <KriteriaBeasiswaFields
+              value={formData.kriteria}
+              onChange={(kriteria) => setFormData((prev) => ({ ...prev, kriteria }))}
+            />
 
             <div>
               <label className="mb-2 block font-semibold text-[#172B4D]">

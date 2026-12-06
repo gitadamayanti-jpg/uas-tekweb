@@ -49,9 +49,6 @@ class ProfileController extends Controller
             'minat.*' => 'string',
         ]);
 
-        $validated['ukt'] = $validated['nominal_ukt'] ?? null;
-        unset($validated['nominal_ukt']);
-
         $profile = Profile::create([
             ...$validated,
             'user_id' => $userId,
@@ -104,11 +101,6 @@ class ProfileController extends Controller
             'minat' => 'sometimes|nullable|array',
             'minat.*' => 'string',
         ]);
-
-        if (array_key_exists('nominal_ukt', $validated)) {
-            $validated['ukt'] = $validated['nominal_ukt'];
-            unset($validated['nominal_ukt']);
-        }
 
         $profile->update($validated);
         $profile->load('user');

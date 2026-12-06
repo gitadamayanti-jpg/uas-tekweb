@@ -184,7 +184,7 @@ class EligibilityMatchingService
         $data = match ($nama) {
             'ipk_minimal', 'ipk_maksimal' => $profile->ipk,
             'semester_minimal', 'semester_maksimal' => $profile->semester,
-            'ukt_maksimal' => $profile->nominal_ukt ?? $profile->ukt,
+            'ukt_maksimal' => $profile->nominal_ukt,
             'fakultas' => $profile->fakultas,
             'program_studi' => $profile->program_studi,
             'harus_memiliki_prestasi' => $profile->prestasi,
@@ -256,12 +256,24 @@ class EligibilityMatchingService
         }
 
         if (is_array($data)) {
+            if (empty($data)) {
+                return null;
+            }
+
+            $data = array_filter($data, function ($item) {
+                $nilai = strtolower(trim((string) $item));
+                return $nilai !== '' && !str_starts_with($nilai, 'belum memiliki');
+            });
+
             return count($data) > 0;
         }
 
         $nilai = strtolower(trim((string) $data));
 
-        if (in_array($nilai, ['tidak', 'tidak ada', 'belum', 'false', '0'], true)) {
+        if (
+            in_array($nilai, ['tidak', 'tidak ada', 'belum', 'false', '0'], true)
+            || str_starts_with($nilai, 'belum memiliki')
+        ) {
             return false;
         }
 

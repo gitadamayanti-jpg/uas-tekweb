@@ -1,7 +1,7 @@
 
 import { Link, useNavigate } from 'react-router-dom'
 import logoUndiksha from '../assets/logoundiksha.png'
-import { useAuth } from '../contexts/AuthContext'
+import { useAuth } from '../hooks/useAuth'
 
 function Navbar() {
   const navigate = useNavigate()

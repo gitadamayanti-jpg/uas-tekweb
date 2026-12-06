@@ -1,7 +1,10 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import api from '../../services/api'
+import { getProfile, createProfile, updateProfile } from '../../services/profileService'
+import { getEligibility } from '../../services/eligibilityService'
+import { getRecommendation } from '../../services/recommendationService'
+import RecommendationResults from '../../components/user/RecommendationResults'
 
 function RekomendasiAI() {
   const [loading, setLoading] = useState(true)
@@ -9,7 +12,8 @@ function RekomendasiAI() {
   const [dataBelumLengkap, setDataBelumLengkap] = useState([])
   const [error, setError] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
-  const [hasilRekomendasi, setHasilRekomendasi] = useState(null)
+  const [hasilEligibility, setHasilEligibility] = useState(null)
+  const [hasilAI, setHasilAI] = useState(null)
 
   const [form, setForm] = useState({
     nim: '',
@@ -40,36 +44,44 @@ function RekomendasiAI() {
   useEffect(() => {
     const periksaProfil = async () => {
       try {
-        const response = await api.get('/eligibility')
-        const data = response.data
+        const profil = await getProfile()
+        setProfilAda(Boolean(profil))
 
-        setProfilAda(data.profile_exists || false)
-        setDataBelumLengkap(data.data_belum_lengkap || [])
+        if (!profil) return
 
-        if (data.success && data.data) {
-          setHasilRekomendasi(data.data.hasil_pencocokan || [])
-        }
+        setForm({
+          nim: profil.nim || '',
+          fakultas: profil.fakultas || '',
+          program_studi: profil.program_studi || '',
+          semester: profil.semester ?? '',
+          ipk: profil.ipk ?? '',
+          nominal_ukt: profil.nominal_ukt ?? '',
+          prestasi: profil.prestasi || [],
+          pengalaman_organisasi: profil.pengalaman_organisasi || [],
+          minat: profil.minat || [],
+        })
 
-        if (data.profile_exists) {
-          const profilResponse = await api.get('/profiles')
-          const profil = profilResponse.data.data?.[0]
+        const eligibility = await getEligibility()
+        setDataBelumLengkap(eligibility.data_belum_lengkap || [])
 
-          if (profil) {
-            setForm({
-              nim: profil.nim || '',
-              fakultas: profil.fakultas || '',
-              program_studi: profil.program_studi || '',
-              semester: profil.semester || '',
-              ipk: profil.ipk || '',
-              nominal_ukt: profil.nominal_ukt || '',
-              prestasi: profil.prestasi || [],
-              pengalaman_organisasi: profil.pengalaman_organisasi || [],
-              minat: profil.minat || [],
-            })
+        if (eligibility.success && eligibility.data) {
+          setHasilEligibility(eligibility.data)
+          const recommendation = await getRecommendation()
+          if (recommendation.success && recommendation.data) {
+            setHasilAI(recommendation.data)
+          } else {
+            setError(recommendation.message || 'Rekomendasi AI belum dapat dibuat.')
           }
+        } else {
+          setError(eligibility.message || 'Lengkapi data profil untuk menjalankan pencocokan beasiswa.')
         }
       } catch (err) {
-        setError('Gagal memeriksa data mahasiswa. Pastikan server backend aktif.')
+        const message = err.response?.data?.message
+        if (err.response?.status === 404 && message?.includes('Profil')) {
+          setProfilAda(false)
+        } else {
+          setError(message || 'Gagal memeriksa data mahasiswa. Pastikan server backend aktif.')
+        }
         console.error(err)
       } finally {
         setLoading(false)
@@ -123,38 +135,42 @@ function RekomendasiAI() {
         ...form,
         semester: Number(form.semester),
         ipk: Number(form.ipk),
-        nominal_ukt: Number(form.nominal_ukt),
+        nominal_ukt: form.nominal_ukt === '' ? null : Number(form.nominal_ukt),
       }
 
       if (profilAda) {
-        const profilResponse = await api.get('/profiles')
-        const profilId = profilResponse.data.data?.[0]?.id
-
-        if (!profilId) {
-          throw new Error('Data profil tidak ditemukan. Muat ulang halaman lalu coba lagi.')
-        }
-
-        await api.put(`/profiles/${profilId}`, payload)
+        const profil = await getProfile()
+        if (!profil?.id) throw new Error('Data profil tidak ditemukan. Muat ulang halaman lalu coba lagi.')
+        await updateProfile(profil.id, payload)
       } else {
-        await api.post('/profiles', payload)
+        await createProfile(payload)
         setProfilAda(true)
       }
 
-      // Periksa kelengkapan dan ambil hasil pencocokan terbaru
-      const hasilResponse = await api.get('/eligibility')
-      const hasilData = hasilResponse.data
+      const eligibility = await getEligibility()
+      setDataBelumLengkap(eligibility.data_belum_lengkap || [])
 
-      setDataBelumLengkap(hasilData.data_belum_lengkap || [])
-
-      if (hasilData.success && hasilData.data) {
-        setHasilRekomendasi(hasilData.data.hasil_pencocokan || [])
-      } else {
-        setHasilRekomendasi(null)
+      if (!eligibility.success || !eligibility.data) {
+        setHasilEligibility(null)
+        setHasilAI(null)
         setError(
-          hasilData.message ||
-          `Data tersimpan, tetapi masih ada bagian yang perlu dilengkapi: ${(hasilData.data_belum_lengkap || []).join(', ')}.`
+          eligibility.message ||
+          `Profil tersimpan, tetapi data berikut perlu dilengkapi: ${(eligibility.data_belum_lengkap || []).join(', ')}.`
         )
+        return
       }
+
+      setHasilEligibility(eligibility.data)
+
+      // AI hanya menganalisis relevansi; status kelayakan tetap berasal dari Laravel.
+      const recommendation = await getRecommendation()
+      if (!recommendation.success || !recommendation.data) {
+        setHasilAI(null)
+        setError(recommendation.message || 'Eligibility berhasil dihitung, tetapi rekomendasi AI belum dapat dibuat.')
+        return
+      }
+
+      setHasilAI(recommendation.data)
     } catch (err) {
       console.error(err)
       setError(
@@ -198,104 +214,21 @@ function RekomendasiAI() {
           </p>
         </div>
 
-        {hasilRekomendasi !== null ? (
-          <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm md:p-8">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold text-[#294F98]">HASIL REKOMENDASI</p>
-                <h2 className="mt-1 text-2xl font-bold text-[#172B4D]">
-                  Beasiswa yang Sesuai dengan Profilmu
-                </h2>
-                <p className="mt-2 text-sm text-[#687B96]">
-                  Berikut hasil pencocokan berdasarkan data yang kamu masukkan.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setHasilRekomendasi(null)}
-                className="mt-2 rounded-lg border border-[#294F98] px-4 py-2 text-sm font-semibold text-[#294F98] transition hover:bg-[#EAF2FC] sm:mt-0"
-              >
-                Ubah Data Profil
-              </button>
-            </div>
-
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-[#F4F7FC] p-4">
-                <p className="text-sm text-[#687B96]">Total beasiswa</p>
-                <p className="mt-1 text-2xl font-bold text-[#172B4D]">
-                  {hasilRekomendasi.length}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#F4F7FC] p-4">
-                <p className="text-sm text-[#687B96]">Memenuhi kriteria</p>
-                <p className="mt-1 text-2xl font-bold text-[#294F98]">
-                  {hasilRekomendasi.filter((item) => item.memenuhi).length}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#F4F7FC] p-4">
-                <p className="text-sm text-[#687B96]">Belum memenuhi</p>
-                <p className="mt-1 text-2xl font-bold text-[#172B4D]">
-                  {hasilRekomendasi.filter((item) => !item.memenuhi).length}
-                </p>
-              </div>
-            </div>
-
-            {hasilRekomendasi.length === 0 ? (
-              <div className="mt-6 rounded-xl border border-dashed border-gray-300 p-6 text-center">
-                <h3 className="font-semibold text-[#172B4D]">Belum ada data beasiswa</h3>
-                <p className="mt-2 text-sm text-[#687B96]">
-                  Saat ini belum ada beasiswa yang dapat dicocokkan. Silakan cek kembali nanti.
-                </p>
-              </div>
-            ) : (
-              <div className="mt-6 space-y-4">
-                {[...hasilRekomendasi]
-                  .sort((a, b) => Number(b.memenuhi) - Number(a.memenuhi))
-                  .map((item) => (
-                  <div
-                    key={item.beasiswa_id}
-                    className="rounded-xl border border-gray-200 p-5"
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
-                        <h3 className="font-bold text-[#172B4D]">
-                          {item.nama_beasiswa}
-                        </h3>
-                        <p className="mt-1 text-sm text-[#687B96]">
-                          {item.kriteria_terpenuhi} dari {item.total_kriteria} kriteria terpenuhi
-                        </p>
-                      </div>
-                      <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${
-                        item.memenuhi
-                          ? 'bg-green-50 text-green-700'
-                          : 'bg-amber-50 text-amber-700'
-                      }`}>
-                        {item.memenuhi ? 'Sesuai kriteria' : 'Belum sesuai'}
-                      </span>
-                    </div>
-
-                    {Array.isArray(item.detail) && item.detail.length > 0 && (
-                      <div className="mt-4 space-y-2 border-t border-gray-100 pt-4">
-                        {item.detail.map((kriteria, index) => (
-                          <div key={`${item.beasiswa_id}-${index}`} className="flex items-start justify-between gap-3 text-sm">
-                            <span className="text-[#526581]">{kriteria.kriteria}</span>
-                            <span className={kriteria.memenuhi ? 'font-medium text-green-700' : 'font-medium text-amber-700'}>
-                              {kriteria.memenuhi ? 'Terpenuhi' : 'Belum terpenuhi'}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+        {hasilEligibility !== null ? (
+          <RecommendationResults
+            eligibility={hasilEligibility}
+            recommendation={hasilAI}
+            recommendationError={error}
+            onEdit={() => { setHasilEligibility(null); setHasilAI(null); setError('') }}
+          />
         ) : (
           <>
             {error && (
               <div className="mt-5 rounded-xl bg-red-50 p-4 text-red-700">
-                {error}
+                <p>{error}</p>
+                {dataBelumLengkap.length > 0 && (
+                  <p className="mt-2 text-sm">Data yang perlu dilengkapi: {dataBelumLengkap.join(', ')}.</p>
+                )}
               </div>
             )}
 
@@ -356,6 +289,7 @@ function RekomendasiAI() {
                 value={form.nominal_ukt}
                 onChange={handleChange}
                 placeholder="Contoh: 2500000"
+                required={false}
               />
             </div>
           </div>
@@ -504,6 +438,7 @@ function InputField({
   onChange,
   type = 'text',
   placeholder = '',
+  required = true,
 }) {
   return (
     <div>
@@ -516,7 +451,7 @@ function InputField({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        required
+        required={required}
         min={type === 'number' ? 0 : undefined}
         max={name === 'ipk' ? 4 : undefined}
         step={name === 'ipk' ? '0.01' : undefined}

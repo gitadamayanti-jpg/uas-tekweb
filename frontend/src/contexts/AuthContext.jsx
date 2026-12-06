@@ -1,7 +1,6 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import api from '../services/api'
-
-const AuthContext = createContext(null)
+import { AuthContext } from './AuthContextValue'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -14,79 +13,58 @@ export function AuthProvider({ children }) {
       return null
     }
   })
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')))
 
-  const [loading, setLoading] = useState(false)
+  // Validasi sesi tersimpan saat aplikasi dibuka kembali.
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    if (!token) return undefined
 
-  // Mengambil data pengguna dari Laravel
-    const getUser = async () => {
-      try {
-        const response = await api.get('/user')
-        const userData = response.data
+    let active = true
 
-        localStorage.setItem('user', JSON.stringify(userData))
-        setUser(userData)
-
-        return userData
-      } catch (error) {
+    api.get('/user')
+      .then((response) => {
+        if (!active) return
+        localStorage.setItem('user', JSON.stringify(response.data))
+        setUser(response.data)
+      })
+      .catch((error) => {
+        if (!active) return
         if (error.response?.status === 401) {
           localStorage.removeItem('token')
           localStorage.removeItem('user')
           setUser(null)
         }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
 
-        throw error
-      }
+    return () => {
+      active = false
     }
+  }, [])
 
-    // Memeriksa sesi login saat aplikasi pertama kali dibuka
-      useEffect(() => {
-        const token = localStorage.getItem('token')
-
-        if (token) {
-          getUser().catch(() => {
-            console.log('Sesi login tidak ditemukan atau sudah berakhir.')
-          })
-        }
-      }, [])
-
-  // LOGIN ADMIN DAN MAHASISWA
   const login = async (email, password) => {
     setLoading(true)
 
     try {
-      const response = await api.post('/login', {
-        email,
-        password,
-      })
-
+      const response = await api.post('/login', { email, password })
       const { data, token } = response.data
 
-      if (!token || !data) {
-        throw new Error('Data login dari server tidak lengkap.')
-      }
-
-      if (!['admin', 'mahasiswa'].includes(data.role)) {
-        throw new Error('Role pengguna tidak dikenali.')
-      }
+      if (!token || !data) throw new Error('Data login dari server tidak lengkap.')
+      if (!['admin', 'mahasiswa'].includes(data.role)) throw new Error('Role pengguna tidak dikenali.')
 
       localStorage.setItem('token', token)
       localStorage.setItem('user', JSON.stringify(data))
-
       setUser(data)
-
       return data
     } finally {
       setLoading(false)
     }
   }
 
-  // REGISTER MAHASISWA
-  const register = async (
-    name,
-    email,
-    password,
-    password_confirmation
-  ) => {
+  const register = async (name, email, password, password_confirmation) => {
     setLoading(true)
 
     try {
@@ -96,19 +74,15 @@ export function AuthProvider({ children }) {
         password,
         password_confirmation,
       })
-
       return response.data
     } finally {
       setLoading(false)
     }
   }
 
-  // LOGOUT
   const logout = async () => {
     try {
-      if (localStorage.getItem('token')) {
-        await api.post('/logout')
-      }
+      if (localStorage.getItem('token')) await api.post('/logout')
     } finally {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
@@ -124,7 +98,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
-        isAuthenticated: !!user,
+        isAuthenticated: Boolean(user),
         isAdmin: user?.role === 'admin',
         isMahasiswa: user?.role === 'mahasiswa',
       }}
@@ -132,8 +106,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  return useContext(AuthContext)
 }

@@ -28,13 +28,6 @@ class Profile extends Model
         'pengalaman_organisasi' => 'array',
         'minat' => 'array',
     ];
-    protected $appends = ['nominal_ukt'];
-
-    public function getNominalUktAttribute()
-    {
-        return $this->ukt;
-    }
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
