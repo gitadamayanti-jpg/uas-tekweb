@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { getBeasiswa } from '../services/beasiswaService'
 
-export const useBeasiswa = () => {
+export const useBeasiswa = (filters = {}) => {
   return useQuery({
-    queryKey: ['beasiswa'],
-    queryFn: getBeasiswa,
+    queryKey: ['beasiswa', filters],
+    queryFn: () => getBeasiswa(filters),
+    placeholderData: (previousData) => previousData,
   })
 }

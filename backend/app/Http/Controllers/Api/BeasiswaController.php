@@ -8,16 +8,61 @@ use Illuminate\Http\Request;
 
 class BeasiswaController extends Controller
 {
-    public function index()
-    {
-        $beasiswa = Beasiswa::latest()->get();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Data beasiswa berhasil ditampilkan',
-            'data' => $beasiswa
-        ], 200);
+
+public function index(Request $request)
+{
+    $query = Beasiswa::query();
+
+    // Filter kategori
+    if ($request->filled('kategori') && $request->kategori !== 'Semua') {
+        $query->where('kategori', $request->kategori);
     }
+
+    // Filter pencarian
+    if ($request->filled('keyword')) {
+        $keyword = $request->keyword;
+
+        $query->where(function ($q) use ($keyword) {
+            $q->where('nama', 'like', "%{$keyword}%")
+              ->orWhere('penyelenggara', 'like', "%{$keyword}%");
+        });
+    }
+
+    // Beasiswa yang masih aktif
+    $activeQuery = clone $query;
+
+    $activeQuery->where(function ($q) {
+        $q->whereNull('deadline')
+          ->orWhereDate('deadline', '>=', now()->toDateString());
+    });
+
+    // Pagination khusus beasiswa aktif
+    $beasiswa = $activeQuery
+        ->latest()
+        ->paginate($request->input('limit', 6));
+
+    // Semua beasiswa yang sudah tidak aktif
+    $inactive = (clone $query)
+        ->whereNotNull('deadline')
+        ->whereDate('deadline', '<', now()->toDateString())
+        ->latest()
+        ->get();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Data beasiswa berhasil ditampilkan',
+        'data' => $beasiswa->items(),
+        'current_page' => $beasiswa->currentPage(),
+        'last_page' => $beasiswa->lastPage(),
+        'per_page' => $beasiswa->perPage(),
+        'total' => $beasiswa->total(),
+        'inactive' => $inactive,
+    ], 200);
+}
+
+
+    // Pagination 6 data per halaman
 
     public function store(Request $request)
     {
