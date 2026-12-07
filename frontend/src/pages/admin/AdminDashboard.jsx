@@ -3,10 +3,17 @@ import { useBeasiswa } from '../../hooks/useBeasiswa'
 
 function AdminDashboard() {
   const {
-    data: beasiswa = [],
+    data: response,
     isLoading,
     isError,
   } = useBeasiswa()
+
+  // Mengambil array beasiswa dari response Laravel
+  const beasiswa = Array.isArray(response)
+    ? response
+    : Array.isArray(response?.data)
+      ? response.data
+      : []
 
   const hariIni = new Date()
   hariIni.setHours(0, 0, 0, 0)
