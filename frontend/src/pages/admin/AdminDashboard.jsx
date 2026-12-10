@@ -7,13 +7,12 @@ function AdminDashboard() {
     isLoading,
     isError,
   } = useBeasiswa()
-
-  // Mengambil array beasiswa dari response Laravel
-  const beasiswa = Array.isArray(response)
-    ? response
-    : Array.isArray(response?.data)
-      ? response.data
-      : []
+  
+  // Menggabungkan seluruh data beasiswa dari response Laravel
+  const beasiswa = [
+    ...(Array.isArray(response?.data) ? response.data : []),
+    ...(Array.isArray(response?.inactive) ? response.inactive : []),
+  ]
 
   const hariIni = new Date()
   hariIni.setHours(0, 0, 0, 0)

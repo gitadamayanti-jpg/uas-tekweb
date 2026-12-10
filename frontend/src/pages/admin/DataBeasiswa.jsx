@@ -13,6 +13,13 @@ function DataBeasiswa() {
   const [animasiSukses, setAnimasiSukses] = useState(false)
   const [jenisPesan, setJenisPesan] = useState('success')
   const [beasiswaDipilih, setBeasiswaDipilih] = useState(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [sortConfig, setSortConfig] = useState({
+    key: null,
+    direction: 'default',
+  })
+
+  const itemsPerPage = 10
 
   const tampilkanPesan = (teks, jenis = 'success') => {
     setPesan(teks)
@@ -52,13 +59,19 @@ function DataBeasiswa() {
       })
     }
   }, [location, navigate])
-
+  
   const {
-    data: beasiswa = [],
+    data: response,
     isLoading,
     isError,
     error,
   } = useBeasiswa()
+
+    // Menggabungkan beasiswa aktif dan tidak aktif
+    const beasiswa = [
+      ...(Array.isArray(response?.data) ? response.data : []),
+      ...(Array.isArray(response?.inactive) ? response.inactive : []),
+    ]
 
   const mutationHapus = useMutation({
     mutationFn: hapusBeasiswa,
@@ -83,6 +96,52 @@ function DataBeasiswa() {
     },
   })
 
+    // Mengurutkan data beasiswa
+  const beasiswaTerurut = [...beasiswa].sort((a, b) => {
+    if (!sortConfig.key || sortConfig.direction === 'default') {
+      return 0
+    }
+
+    const nilaiA = a[sortConfig.key] || ''
+    const nilaiB = b[sortConfig.key] || ''
+
+    const hasil = String(nilaiA).localeCompare(
+      String(nilaiB),
+      'id',
+      {
+        numeric: true,
+        sensitivity: 'base',
+      }
+    )
+
+    return sortConfig.direction === 'asc' ? hasil : -hasil
+  })
+
+  // Mengatur urutan sorting
+  const handleSort = (key) => {
+    setCurrentPage(1)
+
+    setSortConfig((prev) => {
+      if (prev.key !== key) {
+        return { key, direction: 'asc' }
+      }
+
+      if (prev.direction === 'asc') {
+        return { key, direction: 'desc' }
+      }
+
+      return { key: null, direction: 'default' }
+    })
+  }
+
+  // Pagination
+  const totalPages = Math.ceil(beasiswaTerurut.length / itemsPerPage)
+
+  const beasiswaDitampilkan = beasiswaTerurut.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  )
+
   const handleHapus = (item) => {
     setBeasiswaDipilih(item)
   }
@@ -92,6 +151,20 @@ function DataBeasiswa() {
 
     mutationHapus.mutate(beasiswaDipilih.id)
   }
+
+  const formatTanggal = (tanggal) => {
+  if (!tanggal) return '-'
+
+  const date = new Date(tanggal)
+
+  if (isNaN(date.getTime())) return '-'
+
+  const hari = String(date.getUTCDate()).padStart(2, '0')
+  const bulan = String(date.getUTCMonth() + 1).padStart(2, '0')
+  const tahun = date.getUTCFullYear()
+
+  return `${hari}-${bulan}-${tahun}`
+}
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-10">
@@ -214,23 +287,61 @@ function DataBeasiswa() {
                 <thead>
                   <tr className="border-b border-[#E1E9F5] text-sm text-[#687B96]">
                     <th className="px-4 py-4">No.</th>
-                    <th className="px-4 py-4">Nama Beasiswa</th>
-                    <th className="px-4 py-4">Penyelenggara</th>
-                    <th className="px-4 py-4">Kategori</th>
-                    <th className="px-4 py-4 text-left">Tanggal Dimulai</th>
-                    <th className="px-4 py-4 text-left">Tanggal Berakhir</th>
+
+                    {[
+                      { label: 'Nama Beasiswa', key: 'nama' },
+                      { label: 'Penyelenggara', key: 'penyelenggara' },
+                      { label: 'Kategori', key: 'kategori' },
+                      { label: 'Tanggal Dimulai', key: 'tanggal_mulai' },
+                      { label: 'Tanggal Berakhir', key: 'deadline' },
+                    ].map((column) => (
+                      <th key={column.key} className="px-4 py-4">
+                        <button
+                          type="button"
+                          onClick={() => handleSort(column.key)}
+                          className="flex items-center gap-2 whitespace-nowrap transition hover:text-[#294F98]"
+                        >
+                          {column.label}
+
+                          <span className="flex flex-col items-center text-[9px] leading-[7px]">
+                            <span
+                              className={
+                                sortConfig.key === column.key &&
+                                sortConfig.direction === 'asc'
+                                  ? 'text-[#294F98]'
+                                  : 'text-[#AAB6C8]'
+                              }
+                            >
+                              ▲
+                            </span>
+
+                            <span
+                              className={
+                                sortConfig.key === column.key &&
+                                sortConfig.direction === 'desc'
+                                  ? 'text-[#294F98]'
+                                  : 'text-[#AAB6C8]'
+                              }
+                            >
+                              ▼
+                            </span>
+                          </span>
+                        </button>
+                      </th>
+                    ))}
+
                     <th className="px-4 py-4">Aksi</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {beasiswa.map((item, index) => (
+                  {beasiswaDitampilkan.map((item, index) => (
                     <tr
                       key={item.id}
                       className="border-b border-[#E1E9F5]"
                     >
                       <td className="px-4 py-4">
-                        {index + 1}
+                        {(currentPage - 1) * itemsPerPage + index + 1}
                       </td>
 
                       <td className="px-4 py-4 font-semibold text-[#172B4D]">
@@ -254,11 +365,11 @@ function DataBeasiswa() {
                       </td>
 
                       <td className="px-4 py-4">
-                        {item.tanggal_mulai || '-'}
+                        {formatTanggal(item.tanggal_mulai)}
                       </td>
 
                       <td className="px-4 py-4">
-                        {item.deadline || '-'}
+                        {formatTanggal(item.deadline)}
                       </td>
 
                       <td className="px-4 py-4">
@@ -286,6 +397,44 @@ function DataBeasiswa() {
             </div>
           )}
         </div>
+
+        {/* PAGINATION */}
+                  {!isLoading && !isError && beasiswa.length > 0 && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E1E9F5] pt-5">
+              <p className="text-sm text-[#687B96]">
+                Menampilkan{' '}
+                {(currentPage - 1) * itemsPerPage + 1}
+                {'–'}
+                {Math.min(currentPage * itemsPerPage, beasiswa.length)}
+                {' '}dari {beasiswa.length} beasiswa
+              </p>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((prev) => prev - 1)}
+                  disabled={currentPage === 1}
+                  className="rounded-lg border border-[#DCE5F1] px-4 py-2 text-sm font-semibold text-[#526581] transition hover:bg-[#EAF2FC] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Sebelumnya
+                </button>
+
+                <span className="rounded-lg bg-[#294F98] px-4 py-2 text-sm font-semibold text-white">
+                  {currentPage} / {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((prev) => prev + 1)}
+                  disabled={currentPage === totalPages}
+                  className="rounded-lg border border-[#DCE5F1] px-4 py-2 text-sm font-semibold text-[#526581] transition hover:bg-[#EAF2FC] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Selanjutnya
+                </button>
+              </div>
+            </div>
+          )}
+
       </div>
 
       {/* POPUP KONFIRMASI HAPUS */}
@@ -334,6 +483,8 @@ function DataBeasiswa() {
       )}
     </div>
   )
+
+  
 }
 
 export default DataBeasiswa
