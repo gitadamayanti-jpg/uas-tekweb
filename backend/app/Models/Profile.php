@@ -18,6 +18,8 @@ class Profile extends Model
         'pengalaman_organisasi',
         'minat',
         'nominal_ukt',
+        'provinsi',
+        'kabupaten_kota',
     ];
 
     protected $casts = [

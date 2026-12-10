@@ -19,27 +19,36 @@ class GroqService
 
         $response = Http::withToken($apiKey)
             ->acceptJson()
-            ->timeout(60)
+            ->timeout(90)
             ->post($url, [
                 'model' => $model,
                 'messages' => $messages,
                 'temperature' => 0.3,
-                'max_tokens' => 2000,
+                'max_tokens' => 4000,
+
+                // Meminta respons dalam format JSON.
+                'response_format' => [
+                    'type' => 'json_object',
+                ],
             ]);
 
         if ($response->failed()) {
             throw new RuntimeException(
                 'Groq API gagal memberikan respons. HTTP Status: ' .
-                $response->status()
+                $response->status() .
+                '. Detail: ' .
+                $response->json('error.message', 'Tidak ada detail error.')
             );
         }
 
         $content = $response->json('choices.0.message.content');
 
         if (!is_string($content) || trim($content) === '') {
-            throw new RuntimeException('Respons Groq kosong atau tidak valid.');
+            throw new RuntimeException(
+                'Respons Groq kosong atau tidak valid.'
+            );
         }
 
-        return $content;
+        return trim($content);
     }
 }

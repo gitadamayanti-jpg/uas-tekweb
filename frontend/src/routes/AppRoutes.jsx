@@ -84,7 +84,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-
         {/* HALAMAN ADMIN */}
         <Route
           path="/admin"
@@ -94,7 +93,8 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<AdminDashboard />} />
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="beasiswa" element={<DataBeasiswa />} />
           <Route path="beasiswa/tambah" element={<TambahBeasiswa />} />
           <Route path="beasiswa/edit/:id" element={<EditBeasiswa />} />

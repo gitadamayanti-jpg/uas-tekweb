@@ -15,23 +15,46 @@ class EligibilityMatchingService
             $kriteria = json_decode($kriteria, true) ?? [];
         }
 
-        if (!is_array($kriteria)) {
-            $kriteria = [];
+        if (!is_array($kriteria) || empty($kriteria)) {
+            return [
+                'beasiswa_id' => $beasiswa->id,
+                'nama_beasiswa' => $beasiswa->nama,
+                'status_kelayakan' => 'belum_dapat_dievaluasi',
+                'persentase_kecocokan' => null,
+                'syarat_terpenuhi' => [],
+                'syarat_tidak_terpenuhi' => [],
+                'syarat_perlu_verifikasi' => [
+                    'Kriteria beasiswa belum tersedia',
+                ],
+                'detail_alternatif' => [],
+            ];
         }
 
-        $hasil = $this->evaluasi($profile, $kriteria['wajib'] ?? []);
+        $wajib = $kriteria['wajib'] ?? $kriteria;
+
+        if (!isset($kriteria['wajib'])) {
+            unset(
+                $wajib['alternatif'],
+                $wajib['verifikasi_manual']
+            );
+        }
+
+        $hasil = $this->evaluasi($profile, $wajib);
 
         $terpenuhi = $hasil['terpenuhi'];
         $tidak = $hasil['tidak'];
+
         $manual = array_merge(
             $hasil['manual'],
-            $this->normalisasiManual($kriteria['verifikasi_manual'] ?? [])
+            $this->normalisasiManual(
+                $kriteria['verifikasi_manual'] ?? []
+            )
         );
 
         $detailAlternatif = [];
         $alternatif = $kriteria['alternatif'] ?? [];
 
-        if (is_array($alternatif) && !empty($alternatif)) {
+        if (is_array($alternatif)) {
             $pilihan = [];
 
             foreach ($alternatif as $jalur) {
@@ -39,14 +62,25 @@ class EligibilityMatchingService
                     continue;
                 }
 
+                $kriteriaJalur = $jalur['wajib'] ?? $jalur;
+
+                if (!isset($jalur['wajib'])) {
+                    unset(
+                        $kriteriaJalur['nama'],
+                        $kriteriaJalur['verifikasi_manual']
+                    );
+                }
+
                 $hasilJalur = $this->evaluasi(
                     $profile,
-                    $jalur['wajib'] ?? []
+                    $kriteriaJalur
                 );
 
                 $manualJalur = array_merge(
                     $hasilJalur['manual'],
-                    $this->normalisasiManual($jalur['verifikasi_manual'] ?? [])
+                    $this->normalisasiManual(
+                        $jalur['verifikasi_manual'] ?? []
+                    )
                 );
 
                 $statusJalur = $this->tentukanStatus(
@@ -83,45 +117,41 @@ class EligibilityMatchingService
             }
 
             if (!empty($pilihan)) {
-                usort($pilihan, function ($a, $b) {
-                    $prioritas = [
-                        'memenuhi_syarat' => 4,
-                        'berpotensi_memenuhi' => 3,
-                        'belum_dapat_dievaluasi' => 2,
-                        'belum_memenuhi' => 1,
-                    ];
+                $prioritas = [
+                    'memenuhi_syarat' => 4,
+                    'berpotensi_memenuhi' => 3,
+                    'belum_dapat_dievaluasi' => 2,
+                    'belum_memenuhi' => 1,
+                ];
 
-                    $selisih = $prioritas[$b['status']] - $prioritas[$a['status']];
+                usort($pilihan, function ($a, $b) use ($prioritas) {
+                    $selisih = $prioritas[$b['status']]
+                        - $prioritas[$a['status']];
 
                     if ($selisih !== 0) {
                         return $selisih;
                     }
 
-                    return ($b['persentase'] ?? -1) <=> ($a['persentase'] ?? -1);
+                    return ($b['persentase'] ?? -1)
+                        <=> ($a['persentase'] ?? -1);
                 });
 
                 $terbaik = $pilihan[0];
 
-                if ($terbaik['status'] === 'memenuhi_syarat') {
-                    $terpenuhi[] = 'Memenuhi salah satu jalur alternatif: ' . $terbaik['nama'];
-                } elseif ($terbaik['status'] === 'belum_memenuhi') {
-                    $tidak[] = 'Tidak memenuhi seluruh jalur alternatif';
-                } else {
-                    $manual = array_merge(
-                        $manual,
-                        $terbaik['manual']
-                    );
+                $terpenuhi = array_merge(
+                    $terpenuhi,
+                    $terbaik['terpenuhi']
+                );
 
-                    if ($terbaik['status'] === 'belum_dapat_dievaluasi') {
-                        $manual[] = 'Persyaratan jalur alternatif perlu diperiksa';
-                    }
-                }
+                $tidak = array_merge(
+                    $tidak,
+                    $terbaik['tidak']
+                );
 
-                if ($terbaik['status'] === 'memenuhi_syarat') {
-                    $terpenuhi = array_merge($terpenuhi, $terbaik['terpenuhi']);
-                }
-            } else {
-                $manual[] = 'Persyaratan jalur alternatif belum dapat dievaluasi';
+                $manual = array_merge(
+                    $manual,
+                    $terbaik['manual']
+                );
             }
         }
 
@@ -162,7 +192,11 @@ class EligibilityMatchingService
         }
 
         foreach ($kriteria as $nama => $nilai) {
-            $cek = $this->periksaKriteria($profile, $nama, $nilai);
+            $cek = $this->periksaKriteria(
+                $profile,
+                (string) $nama,
+                $nilai
+            );
 
             if ($cek['status'] === 'terpenuhi') {
                 $hasil['terpenuhi'][] = $cek['pesan'];
@@ -187,6 +221,9 @@ class EligibilityMatchingService
             'ukt_maksimal' => $profile->nominal_ukt,
             'fakultas' => $profile->fakultas,
             'program_studi' => $profile->program_studi,
+            'provinsi' => $profile->provinsi,
+            'kabupaten_kota' => $profile->kabupaten_kota,
+            'minat' => $profile->minat,
             'harus_memiliki_prestasi' => $profile->prestasi,
             'harus_memiliki_pengalaman_organisasi' => $profile->pengalaman_organisasi,
             default => null,
@@ -200,6 +237,9 @@ class EligibilityMatchingService
             'ukt_maksimal' => "UKT maksimal {$nilai}",
             'fakultas' => 'Fakultas: ' . $this->labelNilai($nilai),
             'program_studi' => 'Program studi: ' . $this->labelNilai($nilai),
+            'provinsi' => 'Provinsi: ' . $this->labelNilai($nilai),
+            'kabupaten_kota' => 'Kabupaten/kota: ' . $this->labelNilai($nilai),
+            'minat' => 'Minat: ' . $this->labelNilai($nilai),
             'harus_memiliki_prestasi' => 'Memiliki prestasi',
             'harus_memiliki_pengalaman_organisasi' => 'Memiliki pengalaman organisasi',
             default => ucfirst(str_replace('_', ' ', $nama)),
@@ -208,7 +248,7 @@ class EligibilityMatchingService
         if (
             in_array($nama, [
                 'harus_memiliki_prestasi',
-                'harus_memiliki_pengalaman_organisasi'
+                'harus_memiliki_pengalaman_organisasi',
             ], true) && $nilai === false
         ) {
             return ['status' => 'skip', 'pesan' => $label];
@@ -225,16 +265,23 @@ class EligibilityMatchingService
             'ipk_maksimal',
             'semester_maksimal' => is_numeric($data) && is_numeric($nilai)
                 ? match ($nama) {
-                    'ipk_minimal', 'semester_minimal' => (float) $data >= (float) $nilai,
-                    'ipk_maksimal', 'semester_maksimal' => (float) $data <= (float) $nilai,
-                    'ukt_maksimal' => (float) $data <= (float) $nilai,
+                    'ipk_minimal', 'semester_minimal' =>
+                        (float) $data >= (float) $nilai,
+                    default =>
+                        (float) $data <= (float) $nilai,
                 }
                 : null,
 
-            'fakultas', 'program_studi' => $this->cocok($data, $nilai),
+            'fakultas',
+            'program_studi',
+            'provinsi',
+            'kabupaten_kota' => $this->cocok($data, $nilai),
+
+            'minat' => $this->cocokArray($data, $nilai),
 
             'harus_memiliki_prestasi',
-            'harus_memiliki_pengalaman_organisasi' => $this->statusKepemilikan($data),
+            'harus_memiliki_pengalaman_organisasi' =>
+                $this->statusKepemilikan($data),
 
             default => null,
         };
@@ -262,7 +309,9 @@ class EligibilityMatchingService
 
             $data = array_filter($data, function ($item) {
                 $nilai = strtolower(trim((string) $item));
-                return $nilai !== '' && !str_starts_with($nilai, 'belum memiliki');
+
+                return $nilai !== ''
+                    && !str_starts_with($nilai, 'belum memiliki');
             });
 
             return count($data) > 0;
@@ -271,30 +320,66 @@ class EligibilityMatchingService
         $nilai = strtolower(trim((string) $data));
 
         if (
-            in_array($nilai, ['tidak', 'tidak ada', 'belum', 'false', '0'], true)
+            in_array($nilai, [
+                'tidak',
+                'tidak ada',
+                'belum',
+                'false',
+                '0',
+            ], true)
             || str_starts_with($nilai, 'belum memiliki')
         ) {
             return false;
         }
 
-        if ($nilai === '') {
-            return null;
-        }
-
-        return true;
+        return $nilai !== '' ? true : null;
     }
 
     private function cocok(mixed $data, mixed $nilai): ?bool
     {
-        if ($data === null || $data === '') {
-            return null;
+        if (!is_scalar($data) || !is_scalar($nilai)) {
+            if (!is_scalar($data) || !is_array($nilai)) {
+                return null;
+            }
         }
 
         $data = strtolower(trim((string) $data));
         $daftar = is_array($nilai) ? $nilai : [$nilai];
 
         foreach ($daftar as $item) {
-            if ($data === strtolower(trim((string) $item))) {
+            if (
+                is_scalar($item)
+                && $data === strtolower(trim((string) $item))
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function cocokArray(mixed $data, mixed $nilai): ?bool
+    {
+        if (!is_array($data) || empty($data)) {
+            return null;
+        }
+
+        $daftar = is_array($nilai) ? $nilai : [$nilai];
+
+        $data = array_map(
+            fn ($item) => strtolower(trim((string) $item)),
+            $data
+        );
+
+        foreach ($daftar as $item) {
+            if (
+                is_scalar($item)
+                && in_array(
+                    strtolower(trim((string) $item)),
+                    $data,
+                    true
+                )
+            ) {
                 return true;
             }
         }
@@ -321,7 +406,8 @@ class EligibilityMatchingService
 
         return array_values(array_filter(
             $data,
-            fn ($item) => is_string($item) && trim($item) !== ''
+            fn ($item) =>
+                is_string($item) && trim($item) !== ''
         ));
     }
 
@@ -345,19 +431,23 @@ class EligibilityMatchingService
         return 'belum_dapat_dievaluasi';
     }
 
-    private function hitungPersentase(
-        array $terpenuhi,
-        array $tidak,
-        array $manual
-    ): ?int {
-        $total = count($terpenuhi) + count($tidak) + count($manual);
+private function hitungPersentase(
+    array $terpenuhi,
+    array $tidak,
+    array $manual
+): ?int {
+    // Hanya menghitung kriteria yang dapat diperiksa otomatis.
+    $totalOtomatis = count($terpenuhi) + count($tidak);
 
-        if ($total === 0 || (count($terpenuhi) + count($tidak)) === 0) {
-            return null;
-        }
-
-        return (int) round(count($terpenuhi) / $total * 100);
+    // Jika tidak ada kriteria otomatis, persentase tidak ditampilkan.
+    if ($totalOtomatis === 0) {
+        return null;
     }
+
+    return (int) round(
+        count($terpenuhi) / $totalOtomatis * 100
+    );
+}
 
     public function checkAll(Profile $profile): array
     {

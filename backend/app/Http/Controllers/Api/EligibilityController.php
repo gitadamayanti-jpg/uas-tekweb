@@ -88,14 +88,9 @@ class EligibilityController extends Controller
     'profile_exists' => true,
     'data' => [
         'total_beasiswa' => count($hasil),
-        'ringkasan' => [
-            'memenuhi_syarat' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'memenuhi_syarat')),
-            'berpotensi_memenuhi' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'berpotensi_memenuhi')),
-            'belum_memenuhi' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'belum_memenuhi')),
-            'belum_dapat_dievaluasi' => count(array_filter($hasil, fn ($item) => $item['status_kelayakan'] === 'belum_dapat_dievaluasi')),
-        ],
+        'ringkasan' => $ringkasan,
         'rekomendasi' => $hasil,
-        ],
-    ]);
+    ],
+]);
 }
 }
