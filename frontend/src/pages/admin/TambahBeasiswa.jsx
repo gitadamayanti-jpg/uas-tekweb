@@ -24,25 +24,118 @@ function TambahBeasiswa() {
     tanggal_mulai: '',
   })
 
-  // Menghubungkan proses tambah data dengan API
+  const [errors, setErrors] = useState({})
+  const [submitError, setSubmitError] = useState('')
+
+  // Style input menyesuaikan kondisi validasi
+  const inputClass = (field) =>
+    `w-full rounded-lg border px-4 py-3 outline-none focus:border-[#294F98] ${
+      errors[field] ? 'border-red-500' : 'border-[#DCE5F1]'
+    }`
+
   const mutation = useMutation({
     mutationFn: tambahBeasiswa,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['beasiswa'] })
-      alert('Data beasiswa berhasil ditambahkan!')
-      navigate('/admin/beasiswa')
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['beasiswa'],
+      })
+
+      navigate('/admin/beasiswa', {
+        state: {
+          pesan: 'Data beasiswa berhasil ditambahkan!',
+        },
+      })
+    },
+
+    onError: (error) => {
+      const serverErrors = error?.response?.data?.errors || {}
+      const mappedErrors = {}
+
+      Object.keys(serverErrors).forEach((key) => {
+        const field = key.split('.')[0]
+        const camelField = field.replace(/_([a-z])/g, (_, letter) =>
+          letter.toUpperCase()
+        )
+
+        mappedErrors[camelField] = serverErrors[key][0]
+      })
+
+      setErrors(mappedErrors)
+      setSubmitError(
+        'Data tidak berhasil disimpan. Mohon periksa kembali isian formulir.'
+      )
+
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     },
   })
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
+    const { name, value } = e.target
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: '',
+    }))
+
+    setSubmitError('')
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    const newErrors = {}
+
+    if (!formData.nama.trim()) {
+      newErrors.nama = 'Nama beasiswa wajib diisi.'
+    }
+
+    if (!formData.penyelenggara.trim()) {
+      newErrors.penyelenggara = 'Nama penyelenggara wajib diisi.'
+    }
+
+    if (!formData.deskripsi.trim()) {
+      newErrors.deskripsi = 'Deskripsi beasiswa wajib diisi.'
+    }
+
+    if (!formData.persyaratan.trim()) {
+      newErrors.persyaratan = 'Persyaratan beasiswa wajib diisi.'
+    }
+
+    if (!formData.manfaat.trim()) {
+      newErrors.manfaat = 'Manfaat beasiswa wajib diisi.'
+    }
+
+    if (!formData.dokumen.trim()) {
+      newErrors.dokumen = 'Dokumen yang dibutuhkan wajib diisi.'
+    }
+
+    if (
+      formData.tanggal_mulai &&
+      formData.deadline &&
+      formData.deadline < formData.tanggal_mulai
+    ) {
+      newErrors.deadline =
+        'Batas pendaftaran tidak boleh lebih awal dari tanggal mulai beasiswa.'
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors)
+      setSubmitError(
+        'Data tidak berhasil disimpan. Mohon periksa kembali isian formulir.'
+      )
+
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+
+    setErrors({})
+    setSubmitError('')
 
     const dataBeasiswa = {
       nama: formData.nama,
@@ -62,9 +155,9 @@ function TambahBeasiswa() {
         .split('\n')
         .map((item) => item.trim())
         .filter((item) => item !== ''),
-    tanggal_mulai: formData.tanggal_mulai || null,
-    deadline: formData.deadline || null,
-    link_pendaftaran: formData.linkPendaftaran || null,
+      tanggal_mulai: formData.tanggal_mulai || null,
+      deadline: formData.deadline || null,
+      link_pendaftaran: formData.linkPendaftaran || null,
     }
 
     mutation.mutate(dataBeasiswa)
@@ -73,7 +166,6 @@ function TambahBeasiswa() {
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-10">
       <div className="mx-auto max-w-4xl">
-
         <Link
           to="/admin"
           className="font-semibold text-[#294F98] hover:underline"
@@ -82,6 +174,23 @@ function TambahBeasiswa() {
         </Link>
 
         <div className="mt-6 rounded-2xl bg-white p-8 shadow-sm">
+          {submitError && (
+            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+              <div className="flex items-start gap-3">
+                <span className="font-bold text-red-600">❌</span>
+                <div>
+                  <p className="font-semibold text-red-700">
+                    Data tidak berhasil disimpan
+                  </p>
+                  <p className="mt-1 text-sm text-red-600">
+                    Mohon periksa kembali isian formulir dan lengkapi bagian
+                    yang masih salah.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           <h1 className="text-3xl font-bold text-[#172B4D]">
             Tambah Beasiswa
           </h1>
@@ -91,8 +200,7 @@ function TambahBeasiswa() {
             pada platform BeasiswaHub.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-
+          <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
             <div>
               <label className="mb-2 block font-semibold text-[#172B4D]">
                 Nama Beasiswa
@@ -104,8 +212,11 @@ function TambahBeasiswa() {
                 onChange={handleChange}
                 required
                 placeholder="Masukkan nama beasiswa"
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('nama')}
               />
+              {errors.nama && (
+                <p className="mt-2 text-sm text-red-500">{errors.nama}</p>
+              )}
             </div>
 
             <div>
@@ -119,8 +230,13 @@ function TambahBeasiswa() {
                 onChange={handleChange}
                 required
                 placeholder="Masukkan nama penyelenggara"
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('penyelenggara')}
               />
+              {errors.penyelenggara && (
+                <p className="mt-2 text-sm text-red-500">
+                  {errors.penyelenggara}
+                </p>
+              )}
             </div>
 
             <div>
@@ -131,11 +247,14 @@ function TambahBeasiswa() {
                 name="kategori"
                 value={formData.kategori}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('kategori')}
               >
                 <option value="Internal">Internal Undiksha</option>
                 <option value="Eksternal">Eksternal Undiksha</option>
               </select>
+              {errors.kategori && (
+                <p className="mt-2 text-sm text-red-500">{errors.kategori}</p>
+              )}
             </div>
 
             <div>
@@ -149,13 +268,18 @@ function TambahBeasiswa() {
                 required
                 rows="4"
                 placeholder="Jelaskan informasi beasiswa..."
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('deskripsi')}
               />
+              {errors.deskripsi && (
+                <p className="mt-2 text-sm text-red-500">{errors.deskripsi}</p>
+              )}
             </div>
 
             <KriteriaBeasiswaFields
               value={formData.kriteria}
-              onChange={(kriteria) => setFormData((prev) => ({ ...prev, kriteria }))}
+              onChange={(kriteria) =>
+                setFormData((prev) => ({ ...prev, kriteria }))
+              }
             />
 
             <div>
@@ -169,8 +293,13 @@ function TambahBeasiswa() {
                 required
                 rows="4"
                 placeholder={'Tuliskan satu persyaratan per baris.\nContoh:\nMahasiswa aktif Undiksha\nMemiliki IPK sesuai ketentuan'}
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('persyaratan')}
               />
+              {errors.persyaratan && (
+                <p className="mt-2 text-sm text-red-500">
+                  {errors.persyaratan}
+                </p>
+              )}
               <p className="mt-2 text-sm text-[#8795A8]">
                 Pisahkan setiap persyaratan dengan menekan Enter.
               </p>
@@ -187,8 +316,11 @@ function TambahBeasiswa() {
                 required
                 rows="3"
                 placeholder={'Tuliskan satu manfaat per baris.\nContoh:\nBantuan biaya pendidikan\nTunjangan bulanan'}
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('manfaat')}
               />
+              {errors.manfaat && (
+                <p className="mt-2 text-sm text-red-500">{errors.manfaat}</p>
+              )}
               <p className="mt-2 text-sm text-[#8795A8]">
                 Pisahkan setiap manfaat dengan menekan Enter.
               </p>
@@ -205,28 +337,36 @@ function TambahBeasiswa() {
                 required
                 rows="4"
                 placeholder={'Tuliskan satu dokumen per baris.\nContoh:\nKartu Tanda Mahasiswa\nKartu Tanda Penduduk\nTranskrip nilai'}
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('dokumen')}
               />
+              {errors.dokumen && (
+                <p className="mt-2 text-sm text-red-500">{errors.dokumen}</p>
+              )}
               <p className="mt-2 text-sm text-[#8795A8]">
                 Pisahkan setiap dokumen dengan menekan Enter.
               </p>
             </div>
 
-          <div>
-            <label className="mb-2 block font-semibold text-[#172B4D]">
-              Tanggal Mulai Beasiswa
-            </label>
-            <input
-              type="date"
-              name="tanggal_mulai"
-              value={formData.tanggal_mulai}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
-            />
-            <p className="mt-2 text-sm text-[#8795A8]">
-              Masukkan tanggal dimulainya program beasiswa.
-            </p>
-          </div>
+            <div>
+              <label className="mb-2 block font-semibold text-[#172B4D]">
+                Tanggal Mulai Beasiswa
+              </label>
+              <input
+                type="date"
+                name="tanggal_mulai"
+                value={formData.tanggal_mulai}
+                onChange={handleChange}
+                className={inputClass('tanggal_mulai')}
+              />
+              {errors.tanggal_mulai && (
+                <p className="mt-2 text-sm text-red-500">
+                  {errors.tanggal_mulai}
+                </p>
+              )}
+              <p className="mt-2 text-sm text-[#8795A8]">
+                Masukkan tanggal dimulainya program beasiswa.
+              </p>
+            </div>
 
             <div>
               <label className="mb-2 block font-semibold text-[#172B4D]">
@@ -237,8 +377,11 @@ function TambahBeasiswa() {
                 name="deadline"
                 value={formData.deadline}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('deadline')}
               />
+              {errors.deadline && (
+                <p className="mt-2 text-sm text-red-500">{errors.deadline}</p>
+              )}
             </div>
 
             <div>
@@ -251,21 +394,14 @@ function TambahBeasiswa() {
                 value={formData.linkPendaftaran}
                 onChange={handleChange}
                 placeholder="https://contoh.com/pendaftaran"
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                className={inputClass('linkPendaftaran')}
               />
-            </div>
-
-            {/* PESAN ERROR */}
-            {mutation.isError && (
-              <div className="rounded-lg bg-red-50 p-4 text-sm text-red-700">
-                Gagal menambahkan beasiswa. Periksa kembali data dan koneksi
-                server Laravel.
-                <p className="mt-1">
-                  {mutation.error?.response?.data?.message ||
-                    mutation.error?.message}
+              {errors.linkPendaftaran && (
+                <p className="mt-2 text-sm text-red-500">
+                  {errors.linkPendaftaran}
                 </p>
-              </div>
-            )}
+              )}
+            </div>
 
             <div className="flex flex-wrap gap-3 pt-4">
               <button
@@ -273,9 +409,7 @@ function TambahBeasiswa() {
                 disabled={mutation.isPending}
                 className="rounded-lg bg-[#294F98] px-7 py-3 font-semibold text-white transition hover:bg-[#1F3F7D] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {mutation.isPending
-                  ? 'Menyimpan...'
-                  : 'Simpan Beasiswa'}
+                {mutation.isPending ? 'Menyimpan...' : 'Simpan Beasiswa'}
               </button>
 
               <Link
@@ -285,7 +419,6 @@ function TambahBeasiswa() {
                 Batal
               </Link>
             </div>
-
           </form>
         </div>
       </div>

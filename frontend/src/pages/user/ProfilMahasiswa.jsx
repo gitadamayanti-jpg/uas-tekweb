@@ -22,7 +22,6 @@ const normalisasiDaftar = (data) => {
   return []
 }
 
-// Pilihan minat mahasiswa.
 const pilihanMinat = [
   'Teknologi',
   'Artificial Intelligence',
@@ -30,8 +29,8 @@ const pilihanMinat = [
   'Web Development',
   'Data Science',
   'Penelitian',
-  'Jaringan Komputer',
   'Keamanan Siber',
+  'Jaringan Komputer',
   'Desain UI/UX',
   'Organisasi',
   'Kewirausahaan',
@@ -60,7 +59,6 @@ function ProfilMahasiswa() {
   const [profilId, setProfilId] = useState(null)
   const [provinsiList, setProvinsiList] = useState([])
   const [kabupatenList, setKabupatenList] = useState([])
-
   const [form, setForm] = useState(dataAwal)
 
   const [inputPrestasi, setInputPrestasi] = useState('')
@@ -69,33 +67,23 @@ function ProfilMahasiswa() {
   const [loading, setLoading] = useState(true)
   const [menyimpan, setMenyimpan] = useState(false)
   const [notifikasi, setNotifikasi] = useState(null)
+  const [errors, setErrors] = useState({})
 
-  // Menampilkan pop-up notifikasi.
   const tampilkanNotifikasi = (tipe, pesan) => {
-    setNotifikasi({
-      tipe,
-      pesan,
-      waktu: Date.now(),
-    })
+    setNotifikasi({ tipe, pesan, waktu: Date.now() })
   }
 
-  // Menghilangkan notifikasi setelah halaman selesai dimuat.
   useEffect(() => {
     if (!notifikasi || loading) return
 
-    const timer = setTimeout(() => {
-      setNotifikasi(null)
-    }, 4000)
-
+    const timer = setTimeout(() => setNotifikasi(null), 4000)
     return () => clearTimeout(timer)
   }, [notifikasi, loading])
 
-  // Mengisi form berdasarkan data dari database.
   const isiForm = (data) => {
     if (!data) return
 
     setProfilId(data.id)
-
     setForm({
       nim: data.nim || '',
       fakultas: data.fakultas || '',
@@ -105,32 +93,23 @@ function ProfilMahasiswa() {
       provinsi: data.provinsi || '',
       kabupaten_kota: data.kabupaten_kota || '',
       nominal_ukt: data.nominal_ukt ?? '',
-      prestasi: Array.isArray(data.prestasi)
-        ? data.prestasi
-        : [],
+      prestasi: Array.isArray(data.prestasi) ? data.prestasi : [],
       pengalaman_organisasi: Array.isArray(data.pengalaman_organisasi)
         ? data.pengalaman_organisasi
         : [],
-      minat: Array.isArray(data.minat)
-        ? data.minat
-        : [],
+      minat: Array.isArray(data.minat) ? data.minat : [],
     })
   }
 
-  // Memuat profil mahasiswa dan data wilayah.
   useEffect(() => {
     const ambilData = async () => {
       let dataProfil = null
 
       try {
         dataProfil = await getProfile()
-
-        if (dataProfil) {
-          isiForm(dataProfil)
-        }
+        if (dataProfil) isiForm(dataProfil)
       } catch (err) {
         console.error('Gagal mengambil profil:', err)
-
         tampilkanNotifikasi(
           'error',
           err.response?.data?.message ||
@@ -139,9 +118,7 @@ function ProfilMahasiswa() {
       }
 
       try {
-        const dataProvinsi = await getProvinsi()
-        const daftarProvinsi = normalisasiDaftar(dataProvinsi)
-
+        const daftarProvinsi = normalisasiDaftar(await getProvinsi())
         setProvinsiList(daftarProvinsi)
 
         if (dataProfil?.provinsi) {
@@ -150,18 +127,12 @@ function ProfilMahasiswa() {
           )
 
           if (provinsiTerpilih) {
-            const dataKabupaten = await getKabupatenKota(
-              provinsiTerpilih.id
-            )
-
-            setKabupatenList(
-              normalisasiDaftar(dataKabupaten)
-            )
+            const dataKabupaten = await getKabupatenKota(provinsiTerpilih.id)
+            setKabupatenList(normalisasiDaftar(dataKabupaten))
           }
         }
       } catch (err) {
         console.error('Gagal mengambil data wilayah:', err)
-
         tampilkanNotifikasi(
           'error',
           'Gagal memuat data wilayah. Periksa koneksi internet.'
@@ -174,29 +145,32 @@ function ProfilMahasiswa() {
     ambilData()
   }, [])
 
-  // Mengubah nilai input.
   const handleChange = (e) => {
     const { name, value } = e.target
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
+    setForm((prev) => ({ ...prev, [name]: value }))
+    setErrors((prev) => ({ ...prev, [name]: '' }))
+    setNotifikasi(null)
   }
 
-  // Mengubah fakultas dan mengosongkan program studi.
   const handleFakultasChange = (e) => {
     setForm((prev) => ({
       ...prev,
       fakultas: e.target.value,
       program_studi: '',
     }))
+
+    setErrors((prev) => ({
+      ...prev,
+      fakultas: '',
+      program_studi: '',
+    }))
+
+    setNotifikasi(null)
   }
 
-  // Mengambil kabupaten/kota sesuai provinsi.
   const handleProvinsiChange = async (e) => {
     const provinsiId = e.target.value
-
     const provinsiTerpilih = provinsiList.find(
       (item) => String(item.id) === String(provinsiId)
     )
@@ -207,6 +181,13 @@ function ProfilMahasiswa() {
       kabupaten_kota: '',
     }))
 
+    setErrors((prev) => ({
+      ...prev,
+      provinsi: '',
+      kabupaten_kota: '',
+    }))
+
+    setNotifikasi(null)
     setKabupatenList([])
 
     if (!provinsiId) return
@@ -216,25 +197,16 @@ function ProfilMahasiswa() {
       setKabupatenList(normalisasiDaftar(data))
     } catch (err) {
       console.error('Gagal mengambil kabupaten/kota:', err)
-
-      tampilkanNotifikasi(
-        'error',
-        'Gagal mengambil data kabupaten/kota.'
-      )
+      tampilkanNotifikasi('error', 'Gagal mengambil data kabupaten/kota.')
     }
   }
 
-  // Menambahkan prestasi atau pengalaman organisasi.
   const tambahItem = (field, value, resetInput) => {
     const item = value.trim()
-
     if (!item) return
 
     if (form[field].includes(item)) {
-      tampilkanNotifikasi(
-        'error',
-        'Data tersebut sudah ditambahkan.'
-      )
+      tampilkanNotifikasi('error', 'Data tersebut sudah ditambahkan.')
       return
     }
 
@@ -246,7 +218,6 @@ function ProfilMahasiswa() {
     resetInput('')
   }
 
-  // Menghapus prestasi atau pengalaman organisasi.
   const hapusItem = (field, index) => {
     setForm((prev) => ({
       ...prev,
@@ -254,7 +225,6 @@ function ProfilMahasiswa() {
     }))
   }
 
-  // Memilih atau membatalkan pilihan minat.
   const handleMinatChange = (minat) => {
     setForm((prev) => ({
       ...prev,
@@ -264,40 +234,86 @@ function ProfilMahasiswa() {
     }))
   }
 
-  // Menyimpan profil dan mengarahkan mahasiswa ke hasil eligibility.
+  const validasiForm = () => {
+    const wajib = {
+      nim: 'NIM',
+      fakultas: 'Fakultas',
+      program_studi: 'Program Studi',
+      semester: 'Semester',
+      ipk: 'IPK Terakhir',
+      nominal_ukt: 'Nominal UKT',
+      provinsi: 'Provinsi',
+      kabupaten_kota: 'Kabupaten/Kota',
+    }
+
+    const errorBaru = {}
+
+    Object.entries(wajib).forEach(([field, label]) => {
+      if (!String(form[field] ?? '').trim()) {
+        errorBaru[field] = `${label} wajib diisi.`
+      }
+    })
+
+    if (
+      form.ipk !== '' &&
+      (!Number.isFinite(Number(form.ipk)) ||
+        Number(form.ipk) < 0 ||
+        Number(form.ipk) > 4)
+    ) {
+      errorBaru.ipk = 'IPK harus berada di antara 0 sampai 4.'
+    }
+
+    if (
+      form.nominal_ukt !== '' &&
+      (!Number.isFinite(Number(form.nominal_ukt)) ||
+        Number(form.nominal_ukt) < 0)
+    ) {
+      errorBaru.nominal_ukt = 'Nominal UKT tidak boleh negatif.'
+    }
+
+    setErrors(errorBaru)
+    return Object.keys(errorBaru).length === 0
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
-
     if (menyimpan) return
 
     setNotifikasi(null)
+
+    if (!validasiForm()) {
+      tampilkanNotifikasi(
+        'error',
+        'Data tidak berhasil disimpan. Mohon periksa kembali isian formulir.'
+      )
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      })
+
+      return
+    }
+
     setMenyimpan(true)
 
     try {
       const payload = {
         ...form,
         semester: Number(form.semester),
-        ipk: form.ipk === '' ? null : Number(form.ipk),
-        nominal_ukt:
-          form.nominal_ukt === ''
-            ? null
-            : Number(form.nominal_ukt),
-        minat: form.minat,
+        ipk: Number(form.ipk),
+        nominal_ukt: Number(form.nominal_ukt),
       }
 
-      // Simpan profil baru atau perbarui profil yang sudah ada.
       if (profilId) {
         await updateProfile(profilId, payload)
       } else {
         await createProfile(payload)
       }
 
-      // Setelah penyimpanan berhasil, langsung menuju hasil matching.
       navigate('/mahasiswa/rekomendasi', {
         replace: true,
-        state: {
-          profilBaruDisimpan: true,
-        },
+        state: { profilBaruDisimpan: true },
       })
     } catch (err) {
       console.error('Gagal menyimpan profil:', err)
@@ -312,10 +328,16 @@ function ProfilMahasiswa() {
     }
   }
 
-  const inputClass =
-    'w-full rounded-lg border border-gray-300 px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
+  const inputClass = (field = '') =>
+    `w-full rounded-lg border ${
+      errors[field] ? 'border-red-500' : 'border-gray-300'
+    } px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100`
 
-  // Komponen daftar prestasi dan organisasi.
+  const pesanError = (field) =>
+    errors[field] && (
+      <p className="mt-1 text-sm text-red-500">{errors[field]}</p>
+    )
+
   const renderDaftar = (judul, field, nilai, setNilai, placeholder) => (
     <div>
       <label className="mb-2 block text-sm font-medium text-[#172B4D]">
@@ -326,7 +348,7 @@ function ProfilMahasiswa() {
         <input
           value={nilai}
           onChange={(e) => setNilai(e.target.value)}
-          className={inputClass}
+          className={inputClass()}
           placeholder={placeholder}
         />
 
@@ -346,7 +368,6 @@ function ProfilMahasiswa() {
             className="flex items-center justify-between rounded-lg bg-[#F4F7FC] px-3 py-2 text-sm"
           >
             <span className="text-[#172B4D]">{item}</span>
-
             <button
               type="button"
               onClick={() => hapusItem(field, index)}
@@ -360,58 +381,12 @@ function ProfilMahasiswa() {
     </div>
   )
 
-  // Mempertahankan minat lama yang sudah tersimpan.
   const semuaPilihanMinat = [
     ...new Set([...pilihanMinat, ...form.minat]),
   ]
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-4 py-10 md:px-10">
-
-      {/* POP-UP NOTIFIKASI DI TENGAH ATAS */}
-      {notifikasi && (
-        <div
-          key={notifikasi.waktu}
-          role="alert"
-          className={`fixed left-1/2 top-6 z-[9999] flex w-[calc(100%-32px)] max-w-md -translate-x-1/2 items-center gap-3 rounded-xl border bg-white px-5 py-4 shadow-2xl ${
-            notifikasi.tipe === 'success'
-              ? 'border-green-200'
-              : 'border-red-200'
-          }`}
-        >
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold ${
-              notifikasi.tipe === 'success'
-                ? 'bg-green-100 text-green-600'
-                : 'bg-red-100 text-red-600'
-            }`}
-          >
-            {notifikasi.tipe === 'success' ? '✓' : '✕'}
-          </div>
-
-          <div className="flex-1">
-            <p className="font-semibold text-gray-800">
-              {notifikasi.tipe === 'success'
-                ? 'Berhasil!'
-                : 'Terjadi Kesalahan'}
-            </p>
-
-            <p className="text-sm text-gray-600">
-              {notifikasi.pesan}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setNotifikasi(null)}
-            className="text-gray-400 hover:text-gray-700"
-            aria-label="Tutup notifikasi"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
       {loading ? (
         <div className="flex min-h-screen items-center justify-center">
           Memuat profil mahasiswa...
@@ -442,25 +417,57 @@ function ProfilMahasiswa() {
 
           <form
             onSubmit={handleSubmit}
+            noValidate
             className="space-y-6 rounded-xl bg-white p-6 shadow-sm"
           >
+            {/* Notifikasi berada di dalam form, tepat di atas Data Akademik */}
+            {notifikasi && (
+              <div
+                key={notifikasi.waktu}
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="font-bold text-red-600">❌</span>
+
+                  <div className="flex-1">
+                    <p className="font-semibold text-red-700">
+                      Data tidak berhasil disimpan
+                    </p>
+
+                    <p className="mt-1 text-sm text-red-600">
+                      {notifikasi.pesan ||
+                        'Mohon periksa kembali isian formulir dan lengkapi bagian yang masih salah.'}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setNotifikasi(null)}
+                    className="text-red-400 hover:text-red-700"
+                    aria-label="Tutup notifikasi"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
+
             <section>
-              <h2 className="mb-4 text-lg font-semibold text-[#172B4D]">
+              <h2 className="mb-4 text-lg font-bold text-[#172B4D]">
                 Data Akademik
               </h2>
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-sm font-medium">
-                    NIM
-                  </label>
+                  <label className="mb-1 block text-sm font-medium">NIM</label>
                   <input
                     name="nim"
                     value={form.nim}
                     onChange={handleChange}
-                    className={inputClass}
-                    required
+                    className={inputClass('nim')}
                   />
+                  {pesanError('nim')}
                 </div>
 
                 <div>
@@ -470,16 +477,14 @@ function ProfilMahasiswa() {
                   <select
                     value={form.fakultas}
                     onChange={handleFakultasChange}
-                    className={inputClass}
-                    required
+                    className={inputClass('fakultas')}
                   >
                     <option value="">Pilih Fakultas</option>
-                    {daftarFakultas.map((fakultas) => (
-                      <option key={fakultas} value={fakultas}>
-                        {fakultas}
-                      </option>
+                    {daftarFakultas.map((f) => (
+                      <option key={f} value={f}>{f}</option>
                     ))}
                   </select>
+                  {pesanError('fakultas')}
                 </div>
 
                 <div>
@@ -490,17 +495,15 @@ function ProfilMahasiswa() {
                     name="program_studi"
                     value={form.program_studi}
                     onChange={handleChange}
-                    className={inputClass}
+                    className={inputClass('program_studi')}
                     disabled={!form.fakultas}
-                    required
                   >
                     <option value="">Pilih Program Studi</option>
-                    {(fakultasDanProdi[form.fakultas] || []).map((prodi) => (
-                      <option key={prodi} value={prodi}>
-                        {prodi}
-                      </option>
+                    {(fakultasDanProdi[form.fakultas] || []).map((p) => (
+                      <option key={p} value={p}>{p}</option>
                     ))}
                   </select>
+                  {pesanError('program_studi')}
                 </div>
 
                 <div>
@@ -511,18 +514,14 @@ function ProfilMahasiswa() {
                     name="semester"
                     value={form.semester}
                     onChange={handleChange}
-                    className={inputClass}
-                    required
+                    className={inputClass('semester')}
                   >
                     <option value="">Pilih Semester</option>
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(
-                      (semester) => (
-                        <option key={semester} value={semester}>
-                          Semester {semester}
-                        </option>
-                      )
-                    )}
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((s) => (
+                      <option key={s} value={s}>Semester {s}</option>
+                    ))}
                   </select>
+                  {pesanError('semester')}
                 </div>
 
                 <div>
@@ -537,9 +536,10 @@ function ProfilMahasiswa() {
                     min="0"
                     max="4"
                     step="0.01"
-                    className={inputClass}
+                    className={inputClass('ipk')}
                     placeholder="Contoh: 3.75"
                   />
+                  {pesanError('ipk')}
                 </div>
 
                 <div>
@@ -552,9 +552,10 @@ function ProfilMahasiswa() {
                     value={form.nominal_ukt}
                     onChange={handleChange}
                     min="0"
-                    className={inputClass}
+                    className={inputClass('nominal_ukt')}
                     placeholder="Contoh: 2500000"
                   />
+                  {pesanError('nominal_ukt')}
                 </div>
               </div>
             </section>
@@ -562,7 +563,7 @@ function ProfilMahasiswa() {
             <hr />
 
             <section>
-              <h2 className="mb-4 text-lg font-semibold text-[#172B4D]">
+              <h2 className="mb-4 text-lg font-bold text-[#172B4D]">
                 Domisili
               </h2>
 
@@ -573,21 +574,17 @@ function ProfilMahasiswa() {
                   </label>
                   <select
                     value={
-                      provinsiList.find(
-                        (item) => item.name === form.provinsi
-                      )?.id || ''
+                      provinsiList.find((p) => p.name === form.provinsi)?.id || ''
                     }
                     onChange={handleProvinsiChange}
-                    className={inputClass}
-                    required
+                    className={inputClass('provinsi')}
                   >
                     <option value="">Pilih Provinsi</option>
-                    {provinsiList.map((provinsi) => (
-                      <option key={provinsi.id} value={provinsi.id}>
-                        {provinsi.name}
-                      </option>
+                    {provinsiList.map((p) => (
+                      <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
                   </select>
+                  {pesanError('provinsi')}
                 </div>
 
                 <div>
@@ -596,23 +593,26 @@ function ProfilMahasiswa() {
                   </label>
                   <select
                     value={form.kabupaten_kota}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       setForm((prev) => ({
                         ...prev,
                         kabupaten_kota: e.target.value,
                       }))
-                    }
-                    className={inputClass}
+                      setErrors((prev) => ({
+                        ...prev,
+                        kabupaten_kota: '',
+                      }))
+                      setNotifikasi(null)
+                    }}
+                    className={inputClass('kabupaten_kota')}
                     disabled={!form.provinsi || kabupatenList.length === 0}
-                    required
                   >
                     <option value="">Pilih Kabupaten/Kota</option>
-                    {kabupatenList.map((kabupaten) => (
-                      <option key={kabupaten.id} value={kabupaten.name}>
-                        {kabupaten.name}
-                      </option>
+                    {kabupatenList.map((k) => (
+                      <option key={k.id} value={k.name}>{k.name}</option>
                     ))}
                   </select>
+                  {pesanError('kabupaten_kota')}
                 </div>
               </div>
             </section>
@@ -620,7 +620,7 @@ function ProfilMahasiswa() {
             <hr />
 
             <section className="space-y-5">
-              <h2 className="text-lg font-semibold text-[#172B4D]">
+              <h2 className="text-lg font-bold text-[#172B4D]">
                 Data Pendukung
               </h2>
 
@@ -640,15 +640,14 @@ function ProfilMahasiswa() {
                 'Contoh: Anggota HMJ'
               )}
 
-              {/* PILIHAN MINAT */}
               <div>
                 <label className="mb-3 block text-sm font-medium text-[#172B4D]">
                   Minat
                 </label>
 
                 <p className="mb-3 text-sm text-gray-500">
-                  Pilih minat yang sesuai dengan ketertarikan kamu.
-                  Kamu dapat memilih lebih dari satu.
+                  Pilih minat yang sesuai dengan ketertarikan kamu. Kamu dapat
+                  memilih lebih dari satu.
                 </p>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -667,10 +666,7 @@ function ProfilMahasiswa() {
                         onChange={() => handleMinatChange(minat)}
                         className="h-4 w-4 accent-[#294F98]"
                       />
-
-                      <span className="text-sm text-[#172B4D]">
-                        {minat}
-                      </span>
+                      <span className="text-sm text-[#172B4D]">{minat}</span>
                     </label>
                   ))}
                 </div>
