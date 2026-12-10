@@ -122,34 +122,8 @@ function MahasiswaDashboard() {
             </div>
           </div>
         </section>
-
-        {/* AI RECOMMENDATION */}
-        <section className="mt-8 rounded-2xl border border-[#DCE5F1] bg-white p-8">
-          <div className="max-w-2xl">
-            <span className="rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-bold text-[#294F98]">
-              AI RECOMMENDATION
-            </span>
-
-            <h2 className="mt-5 text-2xl font-bold text-[#172B4D]">
-              Temukan Beasiswa yang Cocok Untukmu
-            </h2>
-
-            <p className="mt-3 leading-relaxed text-[#687B96]">
-              Tidak perlu mencari satu per satu. Lengkapi profil
-              akademikmu dan temukan rekomendasi beasiswa berdasarkan
-              kriteria yang sesuai dengan dirimu.
-            </p>
-
-            <Link
-              to="/mahasiswa/rekomendasi"
-              className="mt-6 inline-flex rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
-            >
-              Coba Rekomendasi Beasiswa →
-            </Link>
-          </div>
-        </section>
       </main>
-
+      
       {/* POPUP KONFIRMASI LOGOUT */}
       {showLogoutConfirm && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 px-4">

@@ -195,7 +195,10 @@ function RekomendasiAI() {
     <div className="min-h-screen bg-[#F4F7FC] px-4 py-10 md:px-10">
       <div className="max-w-4xl mx-auto">
         <Link
-          to="/mahasiswa/dashboard"
+          to="/"
+          onClick={() => {
+            sessionStorage.setItem('pageTransition', 'true')
+          }}
           className="text-[#294F98] font-medium hover:underline"
         >
           ← Kembali ke Dashboard
