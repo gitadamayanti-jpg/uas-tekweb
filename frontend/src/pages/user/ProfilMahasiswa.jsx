@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
@@ -312,9 +311,13 @@ function ProfilMahasiswa() {
         await createProfile(payload)
       }
 
+      // Langsung menuju hasil rekomendasi setelah profil berhasil disimpan.
+      // Tanpa replace agar tombol Back kembali ke halaman profil.
       navigate('/mahasiswa/rekomendasi', {
-        replace: true,
-        state: { profilBaruDisimpan: true },
+        state: {
+          dariProfil: true,
+          profilBaruDisimpan: true,
+        },
       })
     } catch (err) {
       console.error('Gagal menyimpan profil:', err)
@@ -386,7 +389,6 @@ function ProfilMahasiswa() {
     ...new Set([...pilihanMinat, ...form.minat]),
   ]
 
-  
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-4 py-10 md:px-10">
       <SEO
@@ -395,7 +397,6 @@ function ProfilMahasiswa() {
       />
 
       {loading ? (
-
         <div className="flex min-h-screen items-center justify-center">
           Memuat profil mahasiswa...
         </div>
@@ -428,7 +429,6 @@ function ProfilMahasiswa() {
             noValidate
             className="space-y-6 rounded-xl bg-white p-6 shadow-sm"
           >
-            {/* Notifikasi berada di dalam form, tepat di atas Data Akademik */}
             {notifikasi && (
               <div
                 key={notifikasi.waktu}
@@ -489,7 +489,9 @@ function ProfilMahasiswa() {
                   >
                     <option value="">Pilih Fakultas</option>
                     {daftarFakultas.map((f) => (
-                      <option key={f} value={f}>{f}</option>
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
                     ))}
                   </select>
                   {pesanError('fakultas')}
@@ -508,7 +510,9 @@ function ProfilMahasiswa() {
                   >
                     <option value="">Pilih Program Studi</option>
                     {(fakultasDanProdi[form.fakultas] || []).map((p) => (
-                      <option key={p} value={p}>{p}</option>
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
                     ))}
                   </select>
                   {pesanError('program_studi')}
@@ -526,7 +530,9 @@ function ProfilMahasiswa() {
                   >
                     <option value="">Pilih Semester</option>
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((s) => (
-                      <option key={s} value={s}>Semester {s}</option>
+                      <option key={s} value={s}>
+                        Semester {s}
+                      </option>
                     ))}
                   </select>
                   {pesanError('semester')}
@@ -589,7 +595,9 @@ function ProfilMahasiswa() {
                   >
                     <option value="">Pilih Provinsi</option>
                     {provinsiList.map((p) => (
-                      <option key={p.id} value={p.id}>{p.name}</option>
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
                     ))}
                   </select>
                   {pesanError('provinsi')}
@@ -617,7 +625,9 @@ function ProfilMahasiswa() {
                   >
                     <option value="">Pilih Kabupaten/Kota</option>
                     {kabupatenList.map((k) => (
-                      <option key={k.id} value={k.name}>{k.name}</option>
+                      <option key={k.id} value={k.name}>
+                        {k.name}
+                      </option>
                     ))}
                   </select>
                   {pesanError('kabupaten_kota')}

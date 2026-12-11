@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 
 function labelStatus(status) {
   const labels = {
@@ -8,6 +9,36 @@ function labelStatus(status) {
   }
 
   return labels[status] || 'Status tidak diketahui'
+}
+
+
+function teksSingkat(nilai, batas = 160) {
+  if (!nilai) return ''
+  const teks = String(nilai).trim()
+  return teks.length > batas ? `${teks.slice(0, batas).trim()}...` : teks
+}
+
+function daftarManfaat(manfaat) {
+  if (Array.isArray(manfaat)) return manfaat.filter(Boolean)
+  if (typeof manfaat === 'string' && manfaat.trim()) {
+    try {
+      const hasil = JSON.parse(manfaat)
+      if (Array.isArray(hasil)) return hasil.filter(Boolean)
+    } catch {
+      // Bukan JSON, gunakan sebagai teks biasa.
+    }
+    return [manfaat]
+  }
+  return []
+}
+
+function formatDeadline(deadline) {
+  if (!deadline) return '-'
+  const tanggal = new Date(String(deadline).slice(0, 10) + 'T00:00:00')
+  if (Number.isNaN(tanggal.getTime())) return String(deadline)
+  return tanggal.toLocaleDateString('id-ID', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  })
 }
 
 function KriteriaList({ title, items }) {
@@ -250,29 +281,35 @@ function RecommendationResults({
                         </p>
                       )}
 
-                      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded-full bg-blue-50 px-3 py-1 font-semibold text-[#294F98]">
-                          Status Eligibility: {labelStatus(item.status_kelayakan)}
-                        </span>
-
-                        <span className="rounded-full bg-gray-100 px-3 py-1 text-gray-700">
-                          Kecocokan kriteria otomatis:{' '}
-                          {item.persentase_kecocokan == null
-                            ? 'Belum dihitung'
-                            : `${item.persentase_kecocokan}%`}
-                        </span>
-                      </div>
-
-                      {beasiswa?.link_pendaftaran && (
-                        <a
-                          href={beasiswa.link_pendaftaran}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-3 inline-block text-sm font-semibold text-[#294F98] hover:underline"
-                        >
-                          Lihat informasi / pendaftaran →
-                        </a>
+                      {beasiswa?.deskripsi && (
+                        <p className="mt-3 text-sm leading-6 text-[#687B96]">
+                          {teksSingkat(beasiswa.deskripsi)}
+                        </p>
                       )}
+
+                      {daftarManfaat(beasiswa?.manfaat).length > 0 && (
+                        <div className="mt-3 text-sm">
+                          <p className="font-semibold text-[#526581]">Manfaat</p>
+                          <ul className="mt-1 list-disc space-y-1 pl-5 text-[#687B96]">
+                            {daftarManfaat(beasiswa.manfaat).slice(0, 4).map((m, i) => (
+                              <li key={i}>{m}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                        <span className="rounded-full bg-gray-100 px-3 py-1 text-gray-700">
+                          Deadline: {formatDeadline(beasiswa?.deadline)}
+                        </span>
+
+                        <Link
+                          to={`/beasiswa/${item.beasiswa_id}`}
+                          className="text-sm font-semibold text-[#294F98] hover:underline"
+                        >
+                          Lihat detail beasiswa →
+                        </Link>
+                      </div>
                     </article>
                   )
                 })}
