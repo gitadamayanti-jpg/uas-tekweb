@@ -17,20 +17,39 @@ class GroqService
             throw new RuntimeException('Groq API Key belum dikonfigurasi.');
         }
 
-        $response = Http::withToken($apiKey)
-            ->acceptJson()
-            ->timeout(90)
-            ->post($url, [
-                'model' => $model,
-                'messages' => $messages,
-                'temperature' => 0.3,
-                'max_tokens' => 4000,
+        $maksPercobaan = 4;
 
-                // Meminta respons dalam format JSON.
-                'response_format' => [
-                    'type' => 'json_object',
-                ],
-            ]);
+        for ($percobaan = 1; $percobaan <= $maksPercobaan; $percobaan++) {
+            $response = Http::withToken($apiKey)
+                ->acceptJson()
+                ->timeout(90)
+                ->post($url, [
+                    'model' => $model,
+                    'messages' => $messages,
+                    'temperature' => 0.3,
+                    'max_tokens' => 1500,
+
+                    // Meminta respons dalam format JSON.
+                    'response_format' => [
+                        'type' => 'json_object',
+                    ],
+                ]);
+
+            // Batas token per menit Groq tercapai: tunggu lalu coba lagi.
+            if ($response->status() === 429 && $percobaan < $maksPercobaan) {
+                $pesan = (string) $response->json('error.message', '');
+
+                $tunggu = preg_match('/try again in ([\d.]+)s/i', $pesan, $cocok)
+                    ? (float) $cocok[1]
+                    : 5;
+
+                usleep((int) (min($tunggu + 1, 20) * 1000000));
+
+                continue;
+            }
+
+            break;
+        }
 
         if ($response->failed()) {
             throw new RuntimeException(
