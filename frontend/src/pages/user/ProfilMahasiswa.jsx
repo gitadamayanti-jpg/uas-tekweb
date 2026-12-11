@@ -1,20 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import SEO from '../../components/SEO'
-import {
-  getProfile,
-  createProfile,
-  updateProfile,
-} from '../../services/profileService'
-import {
-  getProvinsi,
-  getKabupatenKota,
-} from '../../services/wilayahService'
-import {
-  daftarFakultas,
-  fakultasDanProdi,
-} from '../../data/undikshaData'
+import { getProfile, createProfile, updateProfile} from '../../services/profileService'
+import { getProvinsi,getKabupatenKota} from '../../services/wilayahService'
+import { daftarFakultas, fakultasDanProdi } from '../../data/undikshaData'
 
 const normalisasiDaftar = (data) => {
   if (Array.isArray(data)) return data
@@ -55,6 +45,8 @@ const dataAwal = {
 function ProfilMahasiswa() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const dariRekomendasiAI = location.state?.fromAIRecommendation || true
 
   const [profilId, setProfilId] = useState(null)
   const [provinsiList, setProvinsiList] = useState([])
@@ -83,6 +75,8 @@ function ProfilMahasiswa() {
   const isiForm = (data) => {
     if (!data) return
 
+     console.log('ID PROFIL YANG DITERIMA:', data.id)
+
     setProfilId(data.id)
     setForm({
       nim: data.nim || '',
@@ -107,7 +101,12 @@ function ProfilMahasiswa() {
 
       try {
         dataProfil = await getProfile()
-        if (dataProfil) isiForm(dataProfil)
+
+console.log('DATA PROFIL DARI API:', dataProfil)
+
+if (dataProfil) {
+  isiForm(dataProfil)
+}
       } catch (err) {
         console.error('Gagal mengambil profil:', err)
         tampilkanNotifikasi(
@@ -305,6 +304,7 @@ function ProfilMahasiswa() {
         nominal_ukt: Number(form.nominal_ukt),
       }
 
+console.log('PROFIL ID SAAT SIMPAN:', profilId)      
       if (profilId) {
         await updateProfile(profilId, payload)
       } else {
@@ -402,12 +402,36 @@ function ProfilMahasiswa() {
         </div>
       ) : (
         <div className="mx-auto max-w-4xl">
-          <Link
-            to="/mahasiswa/dashboard"
-            className="mb-6 inline-block text-blue-700 hover:underline"
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-6 flex flex-wrap items-center gap-2 text-sm"
           >
-            ← Kembali ke Dashboard
-          </Link>
+            <Link
+              to="/"
+              className="font-medium text-[#294F98] hover:underline"
+            >
+              Dashboard
+            </Link>
+
+            <span className="text-[#9AA8BA]">›</span>
+
+            {dariRekomendasiAI && (
+              <>
+                <Link
+                  to="/mahasiswa/rekomendasi"
+                  className="font-medium text-[#294F98] hover:underline"
+                >
+                  Rekomendasi AI
+                </Link>
+
+                <span className="text-[#9AA8BA]">›</span>
+              </>
+            )}
+
+            <span className="font-semibold text-[#526581]">
+              Profil Mahasiswa
+            </span>
+          </nav>
 
           <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
             <h1 className="text-2xl font-bold text-[#172B4D]">

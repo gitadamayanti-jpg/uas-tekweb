@@ -1,8 +1,5 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-
 import { useAuth } from '../hooks/useAuth'
-
 import App from '../App'
 import DetailBeasiswa from '../pages/user/DetailBeasiswa'
 import Login from '../pages/user/Login'
@@ -10,13 +7,13 @@ import Register from '../pages/user/Register'
 import MahasiswaDashboard from '../pages/user/MahasiswaDashboard'
 import ProfilMahasiswa from '../pages/user/ProfilMahasiswa'
 import RekomendasiAI from '../pages/user/RekomendasiAI'
-
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import TambahBeasiswa from '../pages/admin/TambahBeasiswa'
 import DataBeasiswa from '../pages/admin/DataBeasiswa'
 import EditBeasiswa from '../pages/admin/EditBeasiswa'
 import AdminLayout from '../pages/admin/AdminLayout'
 import AdminPengaturan from '../pages/admin/AdminPengaturan'
+import PengaturanMahasiswa from '../pages/user/PengaturanMahasiswa'
 
 function ProtectedRoute({ allowedRole, children }) {
   const { user, isAuthenticated, loading } = useAuth()
@@ -75,6 +72,15 @@ function AppRoutes() {
           element={
             <ProtectedRoute allowedRole="mahasiswa">
               <MahasiswaDashboard />
+            </ProtectedRoute>
+          }
+        />
+        
+        <Route
+          path="/mahasiswa/pengaturan"
+          element={
+            <ProtectedRoute allowedRole="mahasiswa">
+              <PengaturanMahasiswa />
             </ProtectedRoute>
           }
         />

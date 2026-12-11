@@ -269,6 +269,10 @@ function RecommendationCard({ item, beasiswa, index }) {
 
         <Link
           to={`/beasiswa/${item.beasiswa_id}`}
+          state={{
+            from: '/rekomendasi-beasiswa',
+            fromLabel: 'Rekomendasi AI',
+          }}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#294F98] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D3D7B]"
         >
           Lihat detail

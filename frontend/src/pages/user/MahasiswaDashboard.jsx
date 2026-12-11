@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
@@ -11,26 +12,25 @@ function MahasiswaDashboard() {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const handleLogout = () => {
-  setShowLogoutConfirm(true)
-}
+    setShowLogoutConfirm(true)
+  }
 
-    const konfirmasiLogout = async () => {
+  const konfirmasiLogout = async () => {
     setShowLogoutConfirm(false)
     setIsLoggingOut(true)
 
     try {
       await logout()
-
       navigate('/', { replace: true })
     } catch (error) {
       console.error('Gagal logout:', error)
       setIsLoggingOut(false)
-      }
     }
+  }
 
   return (
-  <div className="animate-[fadeIn_0.35s_ease-out] min-h-screen bg-[#F4F7FC]">
-      
+    <div className="min-h-screen bg-[#F4F7FC]">
+
       {/* NAVBAR */}
       <nav className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -60,16 +60,27 @@ function MahasiswaDashboard() {
 
       <main className="mx-auto max-w-7xl px-6 py-10">
 
-        {/* KEMBALI KE DASHBOARD UTAMA */}
-        <Link
-          to="/"
-          onClick={() => {
-            sessionStorage.setItem('pageTransition', 'true')
-          }}
-          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#294F98] transition hover:text-[#172B4D] hover:underline"
+        {/* BREADCRUMB */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex flex-wrap items-center gap-2 text-sm"
         >
-          ← Kembali ke Dashboard Utama
-        </Link>
+          <Link
+            to="/"
+            onClick={() => {
+              sessionStorage.setItem('pageTransition', 'true')
+            }}
+            className="font-medium text-[#294F98] hover:underline"
+          >
+            Dashboard Utama
+          </Link>
+
+          <span className="text-[#9AA8BA]">›</span>
+
+          <span className="font-semibold text-[#526581]">
+            Dashboard Mahasiswa
+          </span>
+        </nav>
 
         {/* SAPAAN */}
         <section className="rounded-2xl bg-[#294F98] p-8 text-white md:p-10">
@@ -94,6 +105,7 @@ function MahasiswaDashboard() {
               <h2 className="text-xl font-bold text-[#172B4D]">
                 Profil Mahasiswa
               </h2>
+
               <p className="mt-2 text-sm text-[#687B96]">
                 Informasi akun mahasiswa yang terdaftar di BeasiswaHub.
               </p>
@@ -122,8 +134,48 @@ function MahasiswaDashboard() {
             </div>
           </div>
         </section>
+
+        {/* PENGATURAN MAHASISWA */}
+        <section className="mt-6 rounded-2xl border border-[#E1E9F5] bg-white p-8 shadow-sm">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EAF2FC] text-[#294F98]">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-6 w-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z" />
+                </svg>
+              </div>
+
+              <div>
+                <h2 className="text-xl font-bold text-[#172B4D]">
+                  Pengaturan
+                </h2>
+
+                <p className="mt-2 text-sm leading-relaxed text-[#687B96]">
+                  Atur preferensi notifikasi untuk mendapatkan informasi
+                  beasiswa, pengingat deadline, dan rekomendasi yang sesuai
+                  dengan kebutuhanmu.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              to="/mahasiswa/pengaturan"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#294F98] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1F3F7C]"
+            >
+              Buka Pengaturan
+              <span>→</span>
+            </Link>
+          </div>
+        </section>
       </main>
-      
+
       {/* POPUP KONFIRMASI LOGOUT */}
       {showLogoutConfirm && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 px-4">
@@ -161,7 +213,7 @@ function MahasiswaDashboard() {
         </div>
       )}
 
-       {/* FOOTER */}
+      {/* FOOTER */}
       <footer className="bg-[#294F98] px-8 py-8 text-center text-white">
         <h2 className="text-xl font-bold">
           BeasiswaHub

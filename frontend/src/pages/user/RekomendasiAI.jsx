@@ -113,15 +113,23 @@ function RekomendasiAI() {
       />
 
       <div className="mx-auto max-w-5xl">
-        <Link
-          to="/mahasiswa/dashboard"
-          onClick={() => {
-            sessionStorage.setItem('pageTransition', 'true')
-          }}
-          className="mb-6 inline-flex items-center text-sm font-medium text-[#294F98] hover:underline"
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex flex-wrap items-center gap-2 text-sm"
         >
-          ← Kembali ke Dashboard
-        </Link>
+          <Link
+            to="/"
+            className="font-medium text-[#294F98] hover:underline"
+          >
+            Dashboard
+          </Link>
+
+          <span className="text-[#9AA8BA]">›</span>
+
+          <span className="font-semibold text-[#526581]">
+            Rekomendasi AI
+          </span>
+        </nav>
 
         <div className="mb-8 rounded-2xl bg-[#294F98] p-8 text-white">
           <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-200">
@@ -136,13 +144,6 @@ function RekomendasiAI() {
             Dapatkan rekomendasi beasiswa berdasarkan data profil
             akademik, prestasi, dan minat yang telah kamu lengkapi.
           </p>
-
-          <Link
-            to="/mahasiswa/profil"
-            className="mt-5 inline-block rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#294F98] hover:bg-blue-50"
-          >
-            Lihat Profil Mahasiswa
-          </Link>
         </div>
 
         {!hasilEligibility && (
@@ -172,6 +173,7 @@ function RekomendasiAI() {
 
             <Link
               to="/mahasiswa/profil"
+              state={{ fromAIRecommendation: true }}
               className="inline-block rounded-lg bg-[#294F98] px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800"
             >
               Periksa Profil Mahasiswa
@@ -184,7 +186,7 @@ function RekomendasiAI() {
             eligibility={hasilEligibility}
             recommendation={hasilAI}
             recommendationError={errorRecommendation}
-            onEdit={() => navigate('/mahasiswa/profil')}
+            onEdit={() => navigate('/mahasiswa/profil', { state: { fromAIRecommendation: true } })}
           />
         )}
       </div>
