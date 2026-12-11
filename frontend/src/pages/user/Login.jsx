@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import SEO from '../../components/SEO'
 
 function Login() {
   const navigate = useNavigate()
@@ -34,7 +35,13 @@ function Login() {
   }
 
   return (
-    <div className="animate-[fadeIn_0.35s_ease-out] flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4">      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+    <div className="animate-[fadeIn_0.35s_ease-out] flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4">
+      <SEO
+        title="Login Mahasiswa"
+        description="Masuk ke akun BeasiswaHub untuk mengakses profil mahasiswa dan rekomendasi beasiswa Universitas Pendidikan Ganesha."
+      />
+
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-[#294F98]">
             BeasiswaHub
@@ -45,7 +52,6 @@ function Login() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
               Email
@@ -106,7 +112,6 @@ function Login() {
         >
           Kembali ke Beranda
         </button>
-
       </div>
     </div>
   )

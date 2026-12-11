@@ -1,10 +1,10 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getProfile } from '../../services/profileService'
 import { getEligibility } from '../../services/eligibilityService'
 import { getRecommendation } from '../../services/recommendationService'
 import RecommendationResults from '../../components/user/RecommendationResults'
+import SEO from '../../components/SEO'
 
 function RekomendasiAI() {
   const navigate = useNavigate()
@@ -36,7 +36,8 @@ function RekomendasiAI() {
 
         if (!eligibility.success || !eligibility.data) {
           setError(
-            eligibility.message || 'Data profil belum lengkap untuk melakukan pencocokan.'
+            eligibility.message ||
+            'Data profil belum lengkap untuk melakukan pencocokan.'
           )
           return
         }
@@ -49,7 +50,8 @@ function RekomendasiAI() {
           setHasilAI(recommendation.data)
         } else {
           setError(
-            recommendation.message || 'Rekomendasi AI belum dapat ditampilkan.'
+            recommendation.message ||
+            'Rekomendasi AI belum dapat ditampilkan.'
           )
         }
       } catch (err) {
@@ -77,8 +79,12 @@ function RekomendasiAI() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-4 py-8">
-      <div className="mx-auto max-w-5xl">
+      <SEO
+        title="Rekomendasi AI Beasiswa"
+        description="Temukan rekomendasi beasiswa yang sesuai dengan profil akademik, prestasi, dan minat mahasiswa Universitas Pendidikan Ganesha melalui BeasiswaHub."
+      />
 
+      <div className="mx-auto max-w-5xl">
         <Link
           to="/mahasiswa/dashboard"
           onClick={() => {
@@ -166,7 +172,6 @@ function RekomendasiAI() {
             onEdit={() => navigate('/mahasiswa/profil')}
           />
         )}
-
       </div>
     </div>
   )

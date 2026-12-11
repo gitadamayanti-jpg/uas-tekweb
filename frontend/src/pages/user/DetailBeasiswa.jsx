@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getDetailBeasiswa } from '../../services/beasiswaService'
+import SEO from '../../components/SEO'
 
 function DetailBeasiswa() {
   const { id } = useParams()
@@ -58,21 +59,35 @@ function DetailBeasiswa() {
     ? beasiswa.dokumen
     : []
 
-  const formatTanggal = (tanggal) => {
-  if (!tanggal) return 'Belum ada informasi tanggal.'
+  // Membuat deskripsi SEO secara dinamis dari data beasiswa
+  const seoDescription = (
+    beasiswa.deskripsi ||
+    `Informasi ${beasiswa.nama}, persyaratan, manfaat, dan pendaftaran resmi beasiswa di Universitas Pendidikan Ganesha.`
+  )
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160)
 
-  const [tahun, bulan, hari] = tanggal.split('-')
-  return new Date(tahun, bulan - 1, hari).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
+  const formatTanggal = (tanggal) => {
+    if (!tanggal) return 'Belum ada informasi tanggal.'
+
+    const [tahun, bulan, hari] = tanggal.split('-')
+
+    return new Date(tahun, bulan - 1, hari).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    })
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-12">
-      <div className="mx-auto max-w-5xl">
+      <SEO
+        title={beasiswa.nama}
+        description={seoDescription}
+      />
 
+      <div className="mx-auto max-w-5xl">
         <Link
           to="/"
           className="mb-8 inline-flex font-semibold text-[#294F98] hover:underline"
@@ -81,7 +96,6 @@ function DetailBeasiswa() {
         </Link>
 
         <div className="rounded-2xl border border-[#E1E9F5] bg-white p-8 shadow-sm md:p-10">
-
           <span className="rounded-full bg-[#EAF2FC] px-4 py-2 text-xs font-bold tracking-wider text-[#294F98]">
             {beasiswa.kategori}
           </span>
@@ -166,7 +180,6 @@ function DetailBeasiswa() {
           </section>
 
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-
             <div className="rounded-xl bg-[#EAF2FC] p-5">
               <h2 className="font-bold text-[#172B4D]">
                 Tanggal Mulai
@@ -184,7 +197,6 @@ function DetailBeasiswa() {
                 {formatTanggal(beasiswa.deadline)}
               </p>
             </div>
-
           </div>
 
           {beasiswa.link_pendaftaran && (
@@ -202,7 +214,6 @@ function DetailBeasiswa() {
             Catatan: Pastikan informasi beasiswa dan ketentuan pendaftaran
             diperiksa kembali melalui penyelenggara resmi.
           </p>
-
         </div>
       </div>
     </div>

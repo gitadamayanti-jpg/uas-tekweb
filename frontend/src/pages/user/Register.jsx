@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import SEO from '../../components/SEO'
 
 function Register() {
   const navigate = useNavigate()
@@ -57,8 +58,12 @@ function Register() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+      <SEO
+        title="Daftar Akun Mahasiswa"
+        description="Buat akun mahasiswa BeasiswaHub untuk mengakses informasi dan rekomendasi beasiswa Universitas Pendidikan Ganesha."
+      />
 
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-[#294F98]">
             BeasiswaHub
@@ -69,7 +74,6 @@ function Register() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#172B4D]">
               Nama Lengkap
@@ -158,7 +162,6 @@ function Register() {
             Masuk
           </Link>
         </div>
-
       </div>
     </div>
   )

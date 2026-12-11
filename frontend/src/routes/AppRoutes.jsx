@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import { useAuth } from '../hooks/useAuth'
@@ -55,7 +56,18 @@ function AppRoutes() {
         <Route path="/" element={<App />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/beasiswa/:id" element={<DetailBeasiswa />} />
+
+        {/* DETAIL BEASISWA DENGAN URL SEO-FRIENDLY */}
+        <Route
+          path="/beasiswa/:id/:slug"
+          element={<DetailBeasiswa />}
+        />
+
+        {/* URL DETAIL LAMA TETAP DIDUKUNG */}
+        <Route
+          path="/beasiswa/:id"
+          element={<DetailBeasiswa />}
+        />
 
         {/* HALAMAN MAHASISWA */}
         <Route
@@ -68,7 +80,7 @@ function AppRoutes() {
         />
 
         <Route
-          path="/mahasiswa/profil"
+          path="/profil-mahasiswa"
           element={
             <ProtectedRoute allowedRole="mahasiswa">
               <ProfilMahasiswa />
@@ -77,13 +89,25 @@ function AppRoutes() {
         />
 
         <Route
-          path="/mahasiswa/rekomendasi"
+          path="/rekomendasi-beasiswa"
           element={
             <ProtectedRoute allowedRole="mahasiswa">
               <RekomendasiAI />
             </ProtectedRoute>
           }
         />
+
+        {/* ALIAS URL LAMA */}
+        <Route
+          path="/mahasiswa/profil"
+          element={<Navigate to="/profil-mahasiswa" replace />}
+        />
+
+        <Route
+          path="/mahasiswa/rekomendasi"
+          element={<Navigate to="/rekomendasi-beasiswa" replace />}
+        />
+
         {/* HALAMAN ADMIN */}
         <Route
           path="/admin"
@@ -93,7 +117,10 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route
+            index
+            element={<Navigate to="/admin/dashboard" replace />}
+          />
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="beasiswa" element={<DataBeasiswa />} />
           <Route path="beasiswa/tambah" element={<TambahBeasiswa />} />

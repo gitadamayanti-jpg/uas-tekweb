@@ -1,6 +1,17 @@
+
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useBeasiswa } from '../hooks/useBeasiswa'
+
+// Mengubah nama beasiswa menjadi slug URL
+function createSlug(text) {
+  return String(text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+}
 
 function ScholarshipList() {
   const [category, setCategory] = useState('Semua')
@@ -192,7 +203,7 @@ function ScholarshipList() {
                   </p>
 
                   <Link
-                    to={`/beasiswa/${item.id}`}
+                    to={`/beasiswa/${item.id}/${createSlug(item.nama)}`}
                     onClick={saveScrollPosition}
                     className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#294F98] px-5 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
                   >
@@ -218,7 +229,6 @@ function ScholarshipList() {
             {/* PAGINATION */}
             {totalPages >= 1 && (
               <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-
                 <button
                   onClick={() => setCurrentPage((prev) => prev - 1)}
                   disabled={currentPage === 1 || isPlaceholderData}
@@ -315,7 +325,7 @@ function ScholarshipList() {
                           </p>
 
                           <Link
-                            to={`/beasiswa/${item.id}`}
+                            to={`/beasiswa/${item.id}/${createSlug(item.nama)}`}
                             onClick={saveScrollPosition}
                             className="mt-6 inline-flex items-center justify-center border border-[#294F98] px-5 py-3 font-semibold text-[#294F98] transition hover:bg-[#D5E2F2]"
                           >

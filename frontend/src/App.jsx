@@ -1,6 +1,5 @@
-
 import { Link, useNavigate } from 'react-router-dom'
-
+import SEO from './components/SEO'
 import Navbar from './components/Navbar'
 import ScholarshipSection from './components/ScholarshipSection'
 import ScholarshipList from './components/ScholarshipList'
@@ -61,13 +60,21 @@ function App() {
     }
   }, [])
 
+  
   return (
     <div
       className={`min-h-screen bg-[#F4F7FC] ${
         animatePage ? 'animate-[fadeIn_0.35s_ease-out]' : ''
       }`}
     >
+      {/* SEO BERANDA */}
+      <SEO
+        title="Platform Informasi Beasiswa Undiksha"
+        description="Temukan informasi beasiswa internal dan eksternal Universitas Pendidikan Ganesha. Cari beasiswa dan dapatkan rekomendasi sesuai profil akademikmu."
+      />
+
       <Navbar />
+
 
       <main>
         {/* HERO SECTION */}

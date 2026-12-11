@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import SEO from '../../components/SEO'
 import {
   getProfile,
   createProfile,
@@ -385,9 +386,16 @@ function ProfilMahasiswa() {
     ...new Set([...pilihanMinat, ...form.minat]),
   ]
 
+  
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-4 py-10 md:px-10">
+      <SEO
+        title="Profil Mahasiswa"
+        description="Lengkapi data akademik, prestasi, pengalaman organisasi, dan minat mahasiswa sebagai dasar pencocokan beasiswa di BeasiswaHub."
+      />
+
       {loading ? (
+
         <div className="flex min-h-screen items-center justify-center">
           Memuat profil mahasiswa...
         </div>
