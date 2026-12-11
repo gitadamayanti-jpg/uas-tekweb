@@ -7,6 +7,7 @@ import campusImage from './assets/tampilan-kampus2.png'
 import maskotAI from './assets/maskot ai.png'
 import { useEffect, useState } from 'react'
 import { useAuth } from './hooks/useAuth'
+import PengaturanMahasiswa from './pages/user/PengaturanMahasiswa'
 
 function App() {
   const navigate = useNavigate()

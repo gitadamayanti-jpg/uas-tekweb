@@ -3,7 +3,14 @@ import api from './api'
 // Profil mahasiswa yang sedang login.
 export const getProfile = async () => {
   const response = await api.get('/profiles')
-  return response.data.data?.[0] ?? null
+
+  const data = response.data.data
+
+  if (Array.isArray(data)) {
+    return data[0] ?? null
+  }
+
+  return data ?? null
 }
 
 export const createProfile = async (payload) => {

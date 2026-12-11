@@ -1,11 +1,14 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getDetailBeasiswa } from '../../services/beasiswaService'
 import SEO from '../../components/SEO'
 
 function DetailBeasiswa() {
   const { id } = useParams()
+  const location = useLocation()
 
+  const halamanAsal = location.state?.from || '/'
+  const namaHalamanAsal = location.state?.fromLabel || 'Beranda'
   // Mengambil detail beasiswa berdasarkan ID dari API
   const {
     data: beasiswa,
@@ -36,12 +39,23 @@ function DetailBeasiswa() {
           <p className="mt-3 text-[#687B96]">
             Informasi beasiswa yang kamu cari belum tersedia.
           </p>
-          <Link
-            to="/"
-            className="mt-6 inline-block rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white hover:bg-[#1F3F7D]"
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-8 flex flex-wrap items-center gap-2 text-sm"
           >
-            Kembali ke Beranda
-          </Link>
+            <Link
+              to={halamanAsal}
+              className="font-medium text-[#294F98] hover:underline"
+            >
+              {namaHalamanAsal}
+            </Link>
+
+            <span className="text-[#9AA8BA]">›</span>
+
+            <span className="font-semibold text-[#526581]">
+              Detail Beasiswa
+            </span>
+          </nav>
         </div>
       </div>
     )
@@ -88,12 +102,23 @@ function DetailBeasiswa() {
       />
 
       <div className="mx-auto max-w-5xl">
-        <Link
-          to="/"
-          className="mb-8 inline-flex font-semibold text-[#294F98] hover:underline"
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex flex-wrap items-center gap-2 text-sm"
         >
-          ← Kembali ke Beranda
-        </Link>
+          <Link
+            to={halamanAsal}
+            className="font-medium text-[#294F98] hover:underline"
+          >
+            {namaHalamanAsal}
+          </Link>
+
+          <span className="text-[#9AA8BA]">›</span>
+
+          <span className="font-semibold text-[#526581]">
+            Detail Beasiswa
+          </span>
+        </nav>
 
         <div className="rounded-2xl border border-[#E1E9F5] bg-white p-8 shadow-sm md:p-10">
           <span className="rounded-full bg-[#EAF2FC] px-4 py-2 text-xs font-bold tracking-wider text-[#294F98]">
@@ -206,7 +231,7 @@ function DetailBeasiswa() {
               rel="noopener noreferrer"
               className="mt-6 inline-block rounded-lg bg-[#294F98] px-6 py-3 font-semibold text-white transition hover:bg-[#1F3F7D]"
             >
-              Daftar Beasiswa
+              Link Pendaftaran Resmi
             </a>
           )}
 
