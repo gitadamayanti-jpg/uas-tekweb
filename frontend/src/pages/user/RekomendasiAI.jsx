@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getProfile } from '../../services/profileService'
 import { getEligibility } from '../../services/eligibilityService'
@@ -8,8 +8,6 @@ import SEO from '../../components/SEO'
 
 function RekomendasiAI() {
   const navigate = useNavigate()
-  const requestStarted = useRef(false)
-
   const [loading, setLoading] = useState(true)
   const [dataBelumLengkap, setDataBelumLengkap] = useState([])
   const [hasilEligibility, setHasilEligibility] = useState(null)
@@ -17,82 +15,111 @@ function RekomendasiAI() {
   const [errorEligibility, setErrorEligibility] = useState('')
   const [errorRecommendation, setErrorRecommendation] = useState('')
 
-useEffect(() => {
-  if (requestStarted.current) return
-  requestStarted.current = true
+  useEffect(() => {
 
-  const muatRekomendasi = async () => {
-    try {
-      const profil = await getProfile()
+    let masihAktif = true
 
-      if (!profil) {
-        navigate('/mahasiswa/profil', {
-          replace: true,
-          state: { fromAIRecommendation: true },
-        })
-        return
-      }
+    const muatRekomendasi = async () => {
+      try {
+        const profil = await getProfile()
 
-      // Eligibility berjalan tanpa menghambat AI Recommendation.
-      getEligibility()
-        .then((eligibility) => {
-          setDataBelumLengkap(
-            Array.isArray(eligibility?.data_belum_lengkap)
-              ? eligibility.data_belum_lengkap
-              : []
-          )
+        if (!masihAktif) return
 
-          if (eligibility?.success && eligibility?.data) {
-            setHasilEligibility(eligibility.data)
-          } else {
-            setErrorEligibility(
-              eligibility?.message ||
-              'Data profil belum lengkap untuk melakukan pencocokan.'
+        if (!profil) {
+          navigate('/mahasiswa/profil', {
+            replace: true,
+            state: { fromAIRecommendation: true },
+          })
+          return
+        }
+
+        // Eligibility dan AI Recommendation diproses secara independen.
+        const prosesEligibility = getEligibility()
+          .then((eligibility) => {
+            if (!masihAktif) return
+
+            setDataBelumLengkap(
+              Array.isArray(eligibility?.data_belum_lengkap)
+                ? eligibility.data_belum_lengkap
+                : []
             )
-          }
-        })
-        .catch((err) => {
-          console.error('Gagal memuat Eligibility:', err)
+
+            if (eligibility?.success && eligibility?.data) {
+              setHasilEligibility(eligibility.data)
+              setErrorEligibility('')
+            } else {
+              setErrorEligibility(
+                eligibility?.message ||
+                  'Data profil belum lengkap untuk melakukan pencocokan.'
+              )
+            }
+          })
+          .catch((err) => {
+            console.error('Gagal memuat Eligibility:', err)
+
+            if (!masihAktif) return
+
+            setErrorEligibility(
+              err.response?.data?.message ||
+                'Terjadi kendala saat menganalisis kelayakan beasiswa.'
+            )
+          })
+
+        const prosesRecommendation = getRecommendation()
+          .then((recommendation) => {
+            if (!masihAktif) return
+
+            if (recommendation?.success && recommendation?.data) {
+              setHasilAI(recommendation.data)
+              setErrorRecommendation('')
+            } else {
+              setErrorRecommendation(
+                recommendation?.message ||
+                  'Rekomendasi AI belum dapat ditampilkan.'
+              )
+            }
+          })
+          .catch((err) => {
+            console.error('Gagal memuat AI Recommendation:', err)
+
+            if (!masihAktif) return
+
+            setErrorRecommendation(
+              err.response?.data?.message ||
+                'Terjadi kendala saat mengambil rekomendasi AI.'
+            )
+          })
+
+        // Tunggu kedua proses selesai agar status loading akurat.
+        await Promise.allSettled([
+          prosesEligibility,
+          prosesRecommendation,
+        ])
+      } catch (err) {
+        console.error('Gagal memeriksa profil mahasiswa:', err)
+
+        if (masihAktif) {
           setErrorEligibility(
             err.response?.data?.message ||
-            'Terjadi kendala saat menganalisis kelayakan beasiswa.'
+              'Data profil gagal dimuat. Periksa koneksi dan sesi login.'
           )
-        })
-
-      // AI Recommendation langsung diproses.
-      try {
-        const recommendation = await getRecommendation()
-
-        if (recommendation?.success && recommendation?.data) {
-          setHasilAI(recommendation.data)
-        } else {
           setErrorRecommendation(
-            recommendation?.message ||
-            'Rekomendasi AI belum dapat ditampilkan.'
+            'Rekomendasi belum dapat dimuat karena profil mahasiswa gagal diperiksa.'
           )
         }
-      } catch (err) {
-        console.error('Gagal memuat AI Recommendation:', err)
-
-        setErrorRecommendation(
-          err.response?.data?.message ||
-          'Terjadi kendala saat mengambil rekomendasi AI.'
-        )
+      } finally {
+        if (masihAktif) {
+          setLoading(false)
+        }
       }
-    } catch (err) {
-      console.error('Gagal memeriksa profil mahasiswa:', err)
-
-      setErrorEligibility(
-        err.response?.data?.message ||
-        'Data profil gagal dimuat. Periksa koneksi dan sesi login.'
-      )
-    } finally {
-      setLoading(false)
     }
-  }
 
-  muatRekomendasi()
-}, [navigate])
+    muatRekomendasi()
+
+    return () => {
+      masihAktif = false
+    }
+  }, [navigate])
 
   if (loading) {
     return (
@@ -101,6 +128,12 @@ useEffect(() => {
       </div>
     )
   }
+
+  const adaHasilAtauError =
+    hasilEligibility ||
+    hasilAI ||
+    errorEligibility ||
+    errorRecommendation
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-4 py-8">
@@ -144,30 +177,15 @@ useEffect(() => {
           </p>
         </div>
 
-        {!hasilEligibility && (
+        {!adaHasilAtauError && (
           <div className="rounded-xl border border-blue-100 bg-white p-8 shadow-sm">
             <h2 className="mb-3 text-xl font-bold text-[#172B4D]">
-              Hasil Pencocokan Belum Tersedia
+              Hasil Belum Tersedia
             </h2>
 
             <p className="mb-4 text-sm text-[#526581]">
-              {errorEligibility ||
-                'Hasil pencocokan kelayakan beasiswa belum dapat ditampilkan.'}
+              Belum ada hasil analisis yang dapat ditampilkan.
             </p>
-
-            {dataBelumLengkap.length > 0 && (
-              <div className="mb-5">
-                <p className="mb-2 text-sm font-semibold text-[#526581]">
-                  Data yang perlu diperiksa:
-                </p>
-
-                <ul className="list-inside list-disc text-sm text-[#526581]">
-                  {dataBelumLengkap.map((item, index) => (
-                    <li key={index}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
 
             <Link
               to="/mahasiswa/profil"
@@ -179,13 +197,32 @@ useEffect(() => {
           </div>
         )}
 
-        {hasilEligibility && (
+        {adaHasilAtauError && (
           <RecommendationResults
             eligibility={hasilEligibility}
+            eligibilityError={errorEligibility}
             recommendation={hasilAI}
             recommendationError={errorRecommendation}
-            onEdit={() => navigate('/mahasiswa/profil', { state: { fromAIRecommendation: true } })}
+            onEdit={() =>
+              navigate('/mahasiswa/profil', {
+                state: { fromAIRecommendation: true },
+              })
+            }
           />
+        )}
+
+        {dataBelumLengkap.length > 0 && hasilEligibility && (
+          <div className="mt-4 rounded-xl border border-amber-100 bg-white p-5">
+            <p className="mb-2 text-sm font-semibold text-[#526581]">
+              Data profil yang perlu diperiksa:
+            </p>
+
+            <ul className="list-inside list-disc text-sm text-[#687B96]">
+              {dataBelumLengkap.map((item, index) => (
+                <li key={`${index}-${item}`}>{item}</li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </div>

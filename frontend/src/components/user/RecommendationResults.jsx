@@ -285,6 +285,7 @@ function RecommendationCard({ item, beasiswa, index }) {
 
 function RecommendationResults({
   eligibility,
+  eligibilityError,
   recommendation,
   recommendationError,
   onEdit,
@@ -298,7 +299,7 @@ function RecommendationResults({
     { label: 'Belum dievaluasi', key: 'belum_dapat_dievaluasi' },
   ]
 
-  const semuaBeasiswa = eligibility.rekomendasi || []
+  const semuaBeasiswa = eligibility?.rekomendasi || []
 
   const daftarEligibility = semuaBeasiswa.filter(
     (item) => item.status_kelayakan === kategoriAktif
@@ -337,7 +338,8 @@ function RecommendationResults({
       </div>
 
       {/* ELIGIBILITY MATCHING */}
-      <section className="mt-8">
+{eligibility ? (
+  <section className="mt-8">
         <div className="mb-4">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF2FC] font-bold text-[#294F98]">
@@ -495,6 +497,26 @@ function RecommendationResults({
           </p>
         )}
       </section>
+) : (
+  <div className="mt-8 rounded-xl border border-blue-100 bg-[#F6F8FC] p-6">
+    <h3 className="font-bold text-[#172B4D]">
+      Eligibility Matching Belum Tersedia
+    </h3>
+
+    <p className="mt-2 text-sm leading-6 text-[#687B96]">
+      {eligibilityError ||
+        'Hasil pencocokan kelayakan belum dapat ditampilkan.'}
+    </p>
+
+    <button
+      type="button"
+      onClick={onEdit}
+      className="mt-4 rounded-lg bg-[#294F98] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+    >
+      Periksa Profil Mahasiswa
+    </button>
+  </div>
+)}
 
       {/* AI RECOMMENDATION */}
       <section className="mt-9 border-t border-[#E8EDF5] pt-7">
@@ -561,7 +583,6 @@ function RecommendationResults({
 
                 <p className="mt-2 text-sm leading-6 text-[#8291A8]">
                   Belum ditemukan beasiswa yang cukup relevan dengan profilmu.
-                  Kamu tetap bisa melihat hasil Eligibility Matching di atas.
                 </p>
               </div>
             )}
@@ -574,7 +595,7 @@ function RecommendationResults({
 
             <p className="mt-1 text-sm leading-6 text-[#987D4D]">
               {recommendationError ||
-                'Hasil Eligibility tersedia, tetapi analisis AI belum berhasil dimuat.'}
+                'Analisis AI belum berhasil dimuat. Silakan coba kembali beberapa saat lagi.'}
             </p>
           </div>
         )}
