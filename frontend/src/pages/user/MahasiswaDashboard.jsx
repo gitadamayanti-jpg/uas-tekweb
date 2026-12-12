@@ -1,8 +1,8 @@
-
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import logoUndiksha from '../../assets/logoundiksha.png'
+import SEO from '../../components/SEO'
 
 function MahasiswaDashboard() {
   const navigate = useNavigate()
@@ -29,7 +29,11 @@ function MahasiswaDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F7FC]">
+  <div className="animate-[fadeIn_0.35s_ease-out] min-h-screen bg-[#F4F7FC]">
+    <SEO
+      title="Profile Mahasiswa"
+      noindex
+    />
 
       {/* NAVBAR */}
       <nav className="sticky top-0 z-50 border-b border-gray-100 bg-white shadow-sm">

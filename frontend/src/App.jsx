@@ -70,9 +70,9 @@ function App() {
     >
       {/* SEO BERANDA */}
       <SEO
-        title="Platform Informasi Beasiswa Undiksha"
-        description="Temukan informasi beasiswa internal dan eksternal Universitas Pendidikan Ganesha. Cari beasiswa dan dapatkan rekomendasi sesuai profil akademikmu."
-      />
+      title="Dahboard"
+      description="Temukan informasi dan rekomendasi beasiswa bagi mahasiswa Universitas Pendidikan Ganesha."
+    />
 
       <Navbar />
 

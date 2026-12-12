@@ -39,6 +39,7 @@ function Login() {
       <SEO
         title="Login Mahasiswa"
         description="Masuk ke akun BeasiswaHub untuk mengakses profil mahasiswa dan rekomendasi beasiswa Universitas Pendidikan Ganesha."
+        noindex
       />
 
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">

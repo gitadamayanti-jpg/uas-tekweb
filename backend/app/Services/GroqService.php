@@ -17,12 +17,13 @@ class GroqService
             throw new RuntimeException('Groq API Key belum dikonfigurasi.');
         }
 
-        $maksPercobaan = 4;
+        $maksPercobaan = 2;
 
         for ($percobaan = 1; $percobaan <= $maksPercobaan; $percobaan++) {
             $response = Http::withToken($apiKey)
                 ->acceptJson()
-                ->timeout(90)
+                ->connectTimeout(10)
+                ->timeout(30)
                 ->post($url, [
                     'model' => $model,
                     'messages' => $messages,
@@ -43,7 +44,7 @@ class GroqService
                     ? (float) $cocok[1]
                     : 5;
 
-                usleep((int) (min($tunggu + 1, 20) * 1000000));
+               usleep((int) (min($tunggu + 1, 5) * 1000000));
 
                 continue;
             }

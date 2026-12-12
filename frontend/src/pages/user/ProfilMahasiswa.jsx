@@ -389,18 +389,16 @@ console.log('PROFIL ID SAAT SIMPAN:', profilId)
     ...new Set([...pilihanMinat, ...form.minat]),
   ]
 
-  return (
-    <div className="min-h-screen bg-[#F4F7FC] px-4 py-10 md:px-10">
-      <SEO
-        title="Profil Mahasiswa"
-        description="Lengkapi data akademik, prestasi, pengalaman organisasi, dan minat mahasiswa sebagai dasar pencocokan beasiswa di BeasiswaHub."
-      />
+ return (
+    <>
+      <SEO title="Profil Mahasiswa" noindex />
 
-      {loading ? (
-        <div className="flex min-h-screen items-center justify-center">
-          Memuat profil mahasiswa...
-        </div>
-      ) : (
+      <div className="min-h-screen bg-[#F4F7FC] px-4 py-10 md:px-10">
+        {loading ? (
+          <div className="flex min-h-screen items-center justify-center">
+            Memuat profil mahasiswa...
+          </div>
+        ) : (
         <div className="mx-auto max-w-4xl">
           <nav
             aria-label="Breadcrumb"
@@ -748,7 +746,8 @@ console.log('PROFIL ID SAAT SIMPAN:', profilId)
           </form>
         </div>
       )}
-    </div>
+      </div>
+    </>
   )
 }
 

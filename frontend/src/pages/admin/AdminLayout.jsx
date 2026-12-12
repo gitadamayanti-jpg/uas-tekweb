@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import SEO from '../../components/SEO'
 
 function AdminLayout() {
   const { logout } = useAuth()
@@ -82,8 +83,13 @@ function AdminLayout() {
     }, 1000)
   }
 
-  return (
-    <div className="min-h-screen bg-[#F4F7FC]">
+ return (
+  <div className="min-h-screen bg-[#F4F7FC]">
+    <SEO
+      title="Dashboard Admin"
+      description="Halaman pengelolaan BeasiswaHub."
+      noindex
+    />
 
       {/* OVERLAY UNTUK MOBILE */}
       {sidebarOpen && (

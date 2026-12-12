@@ -58,11 +58,11 @@ function Register() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4 py-8">
-      <SEO
-        title="Daftar Akun Mahasiswa"
-        description="Buat akun mahasiswa BeasiswaHub untuk mengakses informasi dan rekomendasi beasiswa Universitas Pendidikan Ganesha."
-      />
-
+    <SEO
+      title="Daftar Akun Mahasiswa"
+      description="Buat akun mahasiswa BeasiswaHub untuk mengakses informasi dan rekomendasi beasiswa Universitas Pendidikan Ganesha."
+      noindex
+    />
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold text-[#294F98]">

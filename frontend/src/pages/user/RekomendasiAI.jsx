@@ -17,28 +17,25 @@ function RekomendasiAI() {
   const [errorEligibility, setErrorEligibility] = useState('')
   const [errorRecommendation, setErrorRecommendation] = useState('')
 
-  useEffect(() => {
-    // Mencegah request ganda saat React StrictMode berjalan di development.
-    if (requestStarted.current) return
-    requestStarted.current = true
+useEffect(() => {
+  if (requestStarted.current) return
+  requestStarted.current = true
 
-    const muatRekomendasi = async () => {
-      try {
-        const profil = await getProfile()
+  const muatRekomendasi = async () => {
+    try {
+      const profil = await getProfile()
 
-        // Mahasiswa yang belum memiliki profil langsung diarahkan ke form profil.
-        if (!profil) {
-          navigate('/mahasiswa/profil', {
-            replace: true,
-            state: { fromAIRecommendation: true },
-          })
-          return
-        }
+      if (!profil) {
+        navigate('/mahasiswa/profil', {
+          replace: true,
+          state: { fromAIRecommendation: true },
+        })
+        return
+      }
 
-        // Eligibility Matching dijalankan secara terpisah.
-        try {
-          const eligibility = await getEligibility()
-
+      // Eligibility berjalan tanpa menghambat AI Recommendation.
+      getEligibility()
+        .then((eligibility) => {
           setDataBelumLengkap(
             Array.isArray(eligibility?.data_belum_lengkap)
               ? eligibility.data_belum_lengkap
@@ -53,49 +50,49 @@ function RekomendasiAI() {
               'Data profil belum lengkap untuk melakukan pencocokan.'
             )
           }
-        } catch (err) {
+        })
+        .catch((err) => {
           console.error('Gagal memuat Eligibility:', err)
-
           setErrorEligibility(
             err.response?.data?.message ||
             'Terjadi kendala saat menganalisis kelayakan beasiswa.'
           )
-        }
+        })
 
-        // AI Recommendation tetap dijalankan meskipun Eligibility gagal.
-        try {
-          const recommendation = await getRecommendation()
+      // AI Recommendation langsung diproses.
+      try {
+        const recommendation = await getRecommendation()
 
-          if (recommendation?.success && recommendation?.data) {
-            setHasilAI(recommendation.data)
-          } else {
-            setErrorRecommendation(
-              recommendation?.message ||
-              'Rekomendasi AI belum dapat ditampilkan.'
-            )
-          }
-        } catch (err) {
-          console.error('Gagal memuat AI Recommendation:', err)
-
+        if (recommendation?.success && recommendation?.data) {
+          setHasilAI(recommendation.data)
+        } else {
           setErrorRecommendation(
-            err.response?.data?.message ||
-            'Terjadi kendala saat mengambil rekomendasi AI.'
+            recommendation?.message ||
+            'Rekomendasi AI belum dapat ditampilkan.'
           )
         }
       } catch (err) {
-        console.error('Gagal memeriksa profil mahasiswa:', err)
+        console.error('Gagal memuat AI Recommendation:', err)
 
-        setErrorEligibility(
+        setErrorRecommendation(
           err.response?.data?.message ||
-          'Data profil gagal dimuat. Periksa koneksi dan sesi login.'
+          'Terjadi kendala saat mengambil rekomendasi AI.'
         )
-      } finally {
-        setLoading(false)
       }
-    }
+    } catch (err) {
+      console.error('Gagal memeriksa profil mahasiswa:', err)
 
-    muatRekomendasi()
-  }, [navigate])
+      setErrorEligibility(
+        err.response?.data?.message ||
+        'Data profil gagal dimuat. Periksa koneksi dan sesi login.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  muatRekomendasi()
+}, [navigate])
 
   if (loading) {
     return (
@@ -110,6 +107,7 @@ function RekomendasiAI() {
       <SEO
         title="Rekomendasi AI Beasiswa"
         description="Temukan rekomendasi beasiswa yang sesuai dengan profil akademik, prestasi, dan minat mahasiswa Universitas Pendidikan Ganesha melalui BeasiswaHub."
+        noindex
       />
 
       <div className="mx-auto max-w-5xl">

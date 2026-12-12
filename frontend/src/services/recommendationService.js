@@ -8,7 +8,9 @@ export const getRecommendation = async () => {
   }
 
   recommendationRequest = api
-    .get('/recommendation')
+    .get('/recommendation', {
+      timeout: 15000,
+    })
     .then((response) => response.data)
     .finally(() => {
       recommendationRequest = null
