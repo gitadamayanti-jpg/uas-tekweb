@@ -8,15 +8,22 @@ import SEO from '../../components/SEO'
 
 function RekomendasiAI() {
   const navigate = useNavigate()
+
+  // Loading awal hanya untuk pemeriksaan profil.
   const [loading, setLoading] = useState(true)
+
+  // Loading setiap fitur berjalan secara independen.
+  const [loadingEligibility, setLoadingEligibility] = useState(true)
+  const [loadingRecommendation, setLoadingRecommendation] = useState(true)
+
   const [dataBelumLengkap, setDataBelumLengkap] = useState([])
   const [hasilEligibility, setHasilEligibility] = useState(null)
   const [hasilAI, setHasilAI] = useState(null)
+
   const [errorEligibility, setErrorEligibility] = useState('')
   const [errorRecommendation, setErrorRecommendation] = useState('')
 
   useEffect(() => {
-
     let masihAktif = true
 
     const muatRekomendasi = async () => {
@@ -33,7 +40,10 @@ function RekomendasiAI() {
           return
         }
 
-        // Eligibility dan AI Recommendation diproses secara independen.
+        // Profil sudah diperiksa. Halaman dapat ditampilkan.
+        setLoading(false)
+
+        // Eligibility Matching berjalan secara independen.
         const prosesEligibility = getEligibility()
           .then((eligibility) => {
             if (!masihAktif) return
@@ -64,7 +74,13 @@ function RekomendasiAI() {
                 'Terjadi kendala saat menganalisis kelayakan beasiswa.'
             )
           })
+          .finally(() => {
+            if (masihAktif) {
+              setLoadingEligibility(false)
+            }
+          })
 
+        // AI Recommendation berjalan tanpa menunggu Eligibility.
         const prosesRecommendation = getRecommendation()
           .then((recommendation) => {
             if (!masihAktif) return
@@ -89,8 +105,14 @@ function RekomendasiAI() {
                 'Terjadi kendala saat mengambil rekomendasi AI.'
             )
           })
+          .finally(() => {
+            if (masihAktif) {
+              setLoadingRecommendation(false)
+            }
+          })
 
-        // Tunggu kedua proses selesai agar status loading akurat.
+        // Kedua proses tetap ditunggu untuk penanganan siklus request,
+        // tetapi tampilan masing-masing tidak menunggu proses lainnya.
         await Promise.allSettled([
           prosesEligibility,
           prosesRecommendation,
@@ -103,9 +125,13 @@ function RekomendasiAI() {
             err.response?.data?.message ||
               'Data profil gagal dimuat. Periksa koneksi dan sesi login.'
           )
+
           setErrorRecommendation(
             'Rekomendasi belum dapat dimuat karena profil mahasiswa gagal diperiksa.'
           )
+
+          setLoadingEligibility(false)
+          setLoadingRecommendation(false)
         }
       } finally {
         if (masihAktif) {
@@ -121,6 +147,7 @@ function RekomendasiAI() {
     }
   }, [navigate])
 
+  // Loading awal hanya berlangsung ketika profil diperiksa.
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] text-[#526581]">
@@ -129,11 +156,15 @@ function RekomendasiAI() {
     )
   }
 
+  // Pastikan komponen hasil tetap ditampilkan ketika salah satu
+  // fitur masih memproses data.
   const adaHasilAtauError =
     hasilEligibility ||
     hasilAI ||
     errorEligibility ||
-    errorRecommendation
+    errorRecommendation ||
+    loadingEligibility ||
+    loadingRecommendation
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-4 py-8">
@@ -203,6 +234,8 @@ function RekomendasiAI() {
             eligibilityError={errorEligibility}
             recommendation={hasilAI}
             recommendationError={errorRecommendation}
+            loadingEligibility={loadingEligibility}
+            loadingRecommendation={loadingRecommendation}
             onEdit={() =>
               navigate('/mahasiswa/profil', {
                 state: { fromAIRecommendation: true },

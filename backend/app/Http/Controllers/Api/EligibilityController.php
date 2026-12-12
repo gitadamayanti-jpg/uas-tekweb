@@ -21,11 +21,13 @@ class EligibilityController extends Controller
     public function index(Request $request)
     {
         try {
+            // Ambil profil mahasiswa berdasarkan akun yang sedang login.
             $profile = Profile::where(
                 'user_id',
                 $request->user()->id
             )->first();
 
+            // Periksa keberadaan profil.
             if (!$profile) {
                 return response()->json([
                     'success' => false,
@@ -37,18 +39,18 @@ class EligibilityController extends Controller
                         'Program Studi',
                         'Semester',
                         'IPK',
-                        'Minat',
                     ],
                 ], 200);
             }
 
+            // Data wajib untuk Eligibility Matching.
+            // Minat tidak diwajibkan karena digunakan untuk AI Recommendation.
             $dataWajib = [
                 'nim' => 'NIM',
                 'fakultas' => 'Fakultas',
                 'program_studi' => 'Program Studi',
                 'semester' => 'Semester',
                 'ipk' => 'IPK',
-                'minat' => 'Minat',
             ];
 
             $dataBelumLengkap = [];
@@ -65,6 +67,7 @@ class EligibilityController extends Controller
                 }
             }
 
+            // Hentikan pencocokan jika data dasar belum lengkap.
             if (!empty($dataBelumLengkap)) {
                 return response()->json([
                     'success' => false,
@@ -77,6 +80,7 @@ class EligibilityController extends Controller
             // Analisis seluruh beasiswa, termasuk yang sudah kedaluwarsa.
             $hasil = $this->eligibilityService->checkAll($profile);
 
+            // Hitung ringkasan berdasarkan hasil pencocokan.
             $ringkasan = [
                 'memenuhi_syarat' => 0,
                 'berpotensi_memenuhi' => 0,
@@ -87,7 +91,7 @@ class EligibilityController extends Controller
             foreach ($hasil as $item) {
                 $status = $item['status_kelayakan'] ?? null;
 
-                if (isset($ringkasan[$status])) {
+                if (array_key_exists($status, $ringkasan)) {
                     $ringkasan[$status]++;
                 }
             }
@@ -104,7 +108,11 @@ class EligibilityController extends Controller
             ], 200);
 
         } catch (Throwable $e) {
-            Log::error('Eligibility Matching Error: ' . $e->getMessage());
+            Log::error('Eligibility Matching Error: ' . $e->getMessage(), [
+                'user_id' => $request->user()?->id,
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
 
             return response()->json([
                 'success' => false,

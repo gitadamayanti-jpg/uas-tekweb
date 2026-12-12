@@ -288,6 +288,8 @@ function RecommendationResults({
   eligibilityError,
   recommendation,
   recommendationError,
+  loadingEligibility,
+  loadingRecommendation,
   onEdit,
 }) {
   const [kategoriAktif, setKategoriAktif] = useState(null)
@@ -338,185 +340,195 @@ function RecommendationResults({
       </div>
 
       {/* ELIGIBILITY MATCHING */}
-{eligibility ? (
-  <section className="mt-8">
-        <div className="mb-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF2FC] font-bold text-[#294F98]">
-              1
-            </span>
+      {eligibility ? (
+        <section className="mt-8">
+          <div className="mb-4">
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF2FC] font-bold text-[#294F98]">
+                1
+              </span>
 
-            <h3 className="text-lg font-bold text-[#172B4D]">
-              Eligibility Matching
-            </h3>
-          </div>
-
-          <p className="mt-2 text-sm leading-6 text-[#687B96]">
-            Hasil pencocokan persyaratan beasiswa dengan data profilmu.
-          </p>
-        </div>
-
-        {/* KATEGORI */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {kategoriEligibility.map((kategori) => {
-            const aktif = kategoriAktif === kategori.key
-            const jumlah = eligibility.ringkasan?.[kategori.key] ?? 0
-
-            return (
-              <button
-                key={kategori.key}
-                type="button"
-                onClick={() =>
-                  setKategoriAktif(aktif ? null : kategori.key)
-                }
-                aria-pressed={aktif}
-                className={`rounded-xl border p-4 text-left transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#294F98] focus:ring-offset-2 ${
-                  aktif
-                    ? 'border-[#294F98] bg-[#EAF2FC]'
-                    : 'border-[#E8EDF5] bg-white hover:border-[#B8CBEA]'
-                }`}
-              >
-                <p className="text-xs font-medium text-[#687B96]">
-                  {kategori.label}
-                </p>
-
-                <p className="mt-1 text-2xl font-bold text-[#294F98]">
-                  {jumlah}
-                </p>
-
-                <p className="mt-2 text-xs font-medium text-[#5573A5]">
-                  {aktif ? 'Sedang dipilih ✓' : 'Lihat hasil →'}
-                </p>
-              </button>
-            )
-          })}
-        </div>
-
-        <p className="mt-3 text-sm text-[#687B96]">
-          Total beasiswa diperiksa:{' '}
-          <strong className="text-[#294F98]">
-            {eligibility.total_beasiswa ?? 0}
-          </strong>
-        </p>
-
-        {/* HASIL KATEGORI */}
-        {kategoriAktif && (
-          <div className="mt-5 rounded-xl border border-[#E3EAF4] p-4 sm:p-5">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <h4 className="font-bold text-[#172B4D]">
-                  {kategoriTerpilih?.label}
-                </h4>
-
-                <p className="mt-1 text-sm text-[#8291A8]">
-                  {daftarEligibility.length} beasiswa ditemukan
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setKategoriAktif(null)}
-                className="text-sm font-semibold text-[#294F98] hover:underline"
-              >
-                Tutup ✕
-              </button>
+              <h3 className="text-lg font-bold text-[#172B4D]">
+                Eligibility Matching
+              </h3>
             </div>
 
-            {daftarEligibility.length > 0 ? (
-              <div className="space-y-4">
-                {daftarEligibility.map((item) => (
-                  <article
-                    key={item.beasiswa_id}
-                    className="rounded-lg bg-[#FAFBFD] p-4"
-                  >
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                      <div>
-                        <h4 className="font-semibold text-[#172B4D]">
-                          {item.nama_beasiswa}
-                        </h4>
+            <p className="mt-2 text-sm leading-6 text-[#687B96]">
+              Hasil pencocokan persyaratan beasiswa dengan data profilmu.
+            </p>
+          </div>
 
-                        <Persentase
-                          nilai={item.persentase_kecocokan}
-                        />
+          {/* KATEGORI */}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {kategoriEligibility.map((kategori) => {
+              const aktif = kategoriAktif === kategori.key
+              const jumlah = eligibility.ringkasan?.[kategori.key] ?? 0
+
+              return (
+                <button
+                  key={kategori.key}
+                  type="button"
+                  onClick={() =>
+                    setKategoriAktif(aktif ? null : kategori.key)
+                  }
+                  aria-pressed={aktif}
+                  className={`rounded-xl border p-4 text-left transition hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-[#294F98] focus:ring-offset-2 ${
+                    aktif
+                      ? 'border-[#294F98] bg-[#EAF2FC]'
+                      : 'border-[#E8EDF5] bg-white hover:border-[#B8CBEA]'
+                  }`}
+                >
+                  <p className="text-xs font-medium text-[#687B96]">
+                    {kategori.label}
+                  </p>
+
+                  <p className="mt-1 text-2xl font-bold text-[#294F98]">
+                    {jumlah}
+                  </p>
+
+                  <p className="mt-2 text-xs font-medium text-[#5573A5]">
+                    {aktif ? 'Sedang dipilih ✓' : 'Lihat hasil →'}
+                  </p>
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="mt-3 text-sm text-[#687B96]">
+            Total beasiswa diperiksa:{' '}
+            <strong className="text-[#294F98]">
+              {eligibility.total_beasiswa ?? 0}
+            </strong>
+          </p>
+
+          {/* HASIL KATEGORI */}
+          {kategoriAktif && (
+            <div className="mt-5 rounded-xl border border-[#E3EAF4] p-4 sm:p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <h4 className="font-bold text-[#172B4D]">
+                    {kategoriTerpilih?.label}
+                  </h4>
+
+                  <p className="mt-1 text-sm text-[#8291A8]">
+                    {daftarEligibility.length} beasiswa ditemukan
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setKategoriAktif(null)}
+                  className="text-sm font-semibold text-[#294F98] hover:underline"
+                >
+                  Tutup ✕
+                </button>
+              </div>
+
+              {daftarEligibility.length > 0 ? (
+                <div className="space-y-4">
+                  {daftarEligibility.map((item) => (
+                    <article
+                      key={item.beasiswa_id}
+                      className="rounded-lg bg-[#FAFBFD] p-4"
+                    >
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                          <h4 className="font-semibold text-[#172B4D]">
+                            {item.nama_beasiswa}
+                          </h4>
+
+                          <Persentase
+                            nilai={item.persentase_kecocokan}
+                          />
+                        </div>
+
+                        <span className="w-fit rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-semibold text-[#294F98]">
+                          {labelStatus(item.status_kelayakan)}
+                        </span>
                       </div>
 
-                      <span className="w-fit rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-semibold text-[#294F98]">
-                        {labelStatus(item.status_kelayakan)}
-                      </span>
-                    </div>
+                      <DetailKriteria item={item} />
 
-                    <DetailKriteria item={item} />
+                      {Array.isArray(item.detail_alternatif) &&
+                        item.detail_alternatif.length > 0 && (
+                          <div className="mt-4 border-t border-[#E8EDF5] pt-4">
+                            <h5 className="mb-3 font-semibold text-[#405779]">
+                              Pilihan Jalur Beasiswa
+                            </h5>
 
-                    {Array.isArray(item.detail_alternatif) &&
-                      item.detail_alternatif.length > 0 && (
-                        <div className="mt-4 border-t border-[#E8EDF5] pt-4">
-                          <h5 className="mb-3 font-semibold text-[#405779]">
-                            Pilihan Jalur Beasiswa
-                          </h5>
+                            <div className="space-y-3">
+                              {item.detail_alternatif.map((jalur, index) => (
+                                <div
+                                  key={`${jalur.nama_jalur}-${index}`}
+                                  className="rounded-lg bg-white p-4"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h6 className="font-semibold text-[#294F98]">
+                                      {jalur.nama_jalur}
+                                    </h6>
 
-                          <div className="space-y-3">
-                            {item.detail_alternatif.map((jalur, index) => (
-                              <div
-                                key={`${jalur.nama_jalur}-${index}`}
-                                className="rounded-lg bg-white p-4"
-                              >
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <h6 className="font-semibold text-[#294F98]">
-                                    {jalur.nama_jalur}
-                                  </h6>
+                                    <span className="text-xs font-semibold text-[#526581]">
+                                      {labelStatus(jalur.status_kelayakan)}
+                                    </span>
+                                  </div>
 
-                                  <span className="text-xs font-semibold text-[#526581]">
-                                    {labelStatus(jalur.status_kelayakan)}
-                                  </span>
+                                  <Persentase
+                                    nilai={jalur.persentase_kecocokan}
+                                  />
+
+                                  <DetailKriteria item={jalur} />
                                 </div>
-
-                                <Persentase
-                                  nilai={jalur.persentase_kecocokan}
-                                />
-
-                                <DetailKriteria item={jalur} />
-                              </div>
-                            ))}
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <p className="py-6 text-center text-sm text-[#8291A8]">
-                Belum ada beasiswa dalam kategori ini.
-              </p>
-            )}
-          </div>
-        )}
+                        )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="py-6 text-center text-sm text-[#8291A8]">
+                  Belum ada beasiswa dalam kategori ini.
+                </p>
+              )}
+            </div>
+          )}
 
-        {!kategoriAktif && (
-          <p className="mt-4 rounded-lg bg-[#F6F8FC] p-4 text-center text-sm text-[#687B96]">
-            Pilih kategori untuk melihat hasil pencocokan beasiswa.
+          {!kategoriAktif && (
+            <p className="mt-4 rounded-lg bg-[#F6F8FC] p-4 text-center text-sm text-[#687B96]">
+              Pilih kategori untuk melihat hasil pencocokan beasiswa.
+            </p>
+          )}
+        </section>
+      ) : loadingEligibility ? (
+        <div className="mt-8 rounded-xl border border-blue-100 bg-[#F6F8FC] p-6">
+          <h3 className="font-bold text-[#172B4D]">
+            Memeriksa Kelayakan Beasiswa...
+          </h3>
+
+          <p className="mt-2 text-sm leading-6 text-[#687B96]">
+            Sistem sedang mencocokkan persyaratan beasiswa dengan profilmu.
           </p>
-        )}
-      </section>
-) : (
-  <div className="mt-8 rounded-xl border border-blue-100 bg-[#F6F8FC] p-6">
-    <h3 className="font-bold text-[#172B4D]">
-      Eligibility Matching Belum Tersedia
-    </h3>
+        </div>
+      ) : (
+        <div className="mt-8 rounded-xl border border-blue-100 bg-[#F6F8FC] p-6">
+          <h3 className="font-bold text-[#172B4D]">
+            Eligibility Matching Belum Tersedia
+          </h3>
 
-    <p className="mt-2 text-sm leading-6 text-[#687B96]">
-      {eligibilityError ||
-        'Hasil pencocokan kelayakan belum dapat ditampilkan.'}
-    </p>
+          <p className="mt-2 text-sm leading-6 text-[#687B96]">
+            {eligibilityError ||
+              'Hasil pencocokan kelayakan belum dapat ditampilkan.'}
+          </p>
 
-    <button
-      type="button"
-      onClick={onEdit}
-      className="mt-4 rounded-lg bg-[#294F98] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
-    >
-      Periksa Profil Mahasiswa
-    </button>
-  </div>
-)}
+          <button
+            type="button"
+            onClick={onEdit}
+            className="mt-4 rounded-lg bg-[#294F98] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            Periksa Profil Mahasiswa
+          </button>
+        </div>
+      )}
 
       {/* AI RECOMMENDATION */}
       <section className="mt-9 border-t border-[#E8EDF5] pt-7">
@@ -587,6 +599,16 @@ function RecommendationResults({
               </div>
             )}
           </>
+        ) : loadingRecommendation ? (
+          <div className="rounded-xl bg-[#F6F8FC] p-5">
+            <h4 className="font-semibold text-[#344563]">
+              AI sedang menganalisis...
+            </h4>
+
+            <p className="mt-1 text-sm leading-6 text-[#8291A8]">
+              Sistem sedang mencari beasiswa yang paling relevan dengan profilmu.
+            </p>
+          </div>
         ) : (
           <div className="rounded-xl bg-[#FFFBF1] p-5">
             <h4 className="font-semibold text-[#8A6828]">
