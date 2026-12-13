@@ -2,15 +2,17 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\BeasiswaController;
-use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BeasiswaController;
+use App\Http\Controllers\Api\KategoriController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\EligibilityController;
 use App\Http\Controllers\Api\RecommendationController;
 
-// Beasiswa: bisa dilihat semua pengguna
+// Beasiswa dan kategori: akses publik
 Route::get('/beasiswa', [BeasiswaController::class, 'index']);
 Route::get('/beasiswa/{beasiswa}', [BeasiswaController::class, 'show']);
+Route::get('/kategori', [KategoriController::class, 'index']);
 
 // Registrasi dan login
 Route::post('/register', [AuthController::class, 'register']);
@@ -32,13 +34,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/beasiswa/{beasiswa}', [BeasiswaController::class, 'destroy']);
     });
 
-    // student-only features
+    // Fitur khusus Mahasiswa
     Route::middleware('role:mahasiswa')->group(function () {
-    Route::apiResource('profiles', ProfileController::class);
+        Route::apiResource('profiles', ProfileController::class);
 
-    Route::get('/eligibility', [EligibilityController::class, 'index']);
-
-    Route::get('/recommendation', [RecommendationController::class, 'index']);
-    
-});
+        Route::get('/eligibility', [EligibilityController::class, 'index']);
+        Route::get('/recommendation', [RecommendationController::class, 'index']);
+    });
 });
