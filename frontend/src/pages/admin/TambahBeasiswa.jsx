@@ -1,8 +1,15 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { tambahBeasiswa } from '../../services/beasiswaService'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
+import {
+  tambahBeasiswa,
+  getKategori,
+} from '../../services/beasiswaService'
 import KriteriaBeasiswaFields from '../../components/KriteriaBeasiswaFields'
 import { kriteriaToPayload } from '../../utils/kriteriaBeasiswa'
 
@@ -10,10 +17,20 @@ function TambahBeasiswa() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
+  // Mengambil daftar kategori dari backend
+  const {
+    data: daftarKategori = [],
+    isLoading: kategoriLoading,
+    isError: kategoriError,
+  } = useQuery({
+    queryKey: ['kategori'],
+    queryFn: getKategori,
+  })
+
   const [formData, setFormData] = useState({
     nama: '',
     penyelenggara: '',
-    kategori: 'Internal',
+    kategori_id: '',
     deskripsi: '',
     kriteria: {},
     persyaratan: '',
@@ -99,6 +116,10 @@ function TambahBeasiswa() {
       newErrors.penyelenggara = 'Nama penyelenggara wajib diisi.'
     }
 
+    if (!formData.kategori_id) {
+      newErrors.kategori_id = 'Kategori beasiswa wajib dipilih.'
+    }
+
     if (!formData.deskripsi.trim()) {
       newErrors.deskripsi = 'Deskripsi beasiswa wajib diisi.'
     }
@@ -124,6 +145,13 @@ function TambahBeasiswa() {
         'Batas pendaftaran tidak boleh lebih awal dari tanggal mulai beasiswa.'
     }
 
+    if (kategoriError) {
+      setSubmitError(
+        'Daftar kategori gagal dimuat. Silakan muat ulang halaman.'
+      )
+      return
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
       setSubmitError(
@@ -137,24 +165,31 @@ function TambahBeasiswa() {
     setErrors({})
     setSubmitError('')
 
+    // Mengubah input teks menjadi format yang diterima backend
     const dataBeasiswa = {
       nama: formData.nama,
       penyelenggara: formData.penyelenggara,
-      kategori: formData.kategori,
+      kategori_id: Number(formData.kategori_id),
       deskripsi: formData.deskripsi,
       kriteria: kriteriaToPayload(formData.kriteria),
+
       persyaratan: formData.persyaratan
         .split('\n')
         .map((item) => item.trim())
-        .filter((item) => item !== ''),
+        .filter((item) => item !== '')
+        .map((item) => ({ deskripsi: item })),
+
       manfaat: formData.manfaat
         .split('\n')
         .map((item) => item.trim())
-        .filter((item) => item !== ''),
+        .filter((item) => item !== '')
+        .map((item) => ({ deskripsi: item })),
+
       dokumen: formData.dokumen
         .split('\n')
         .map((item) => item.trim())
         .filter((item) => item !== ''),
+
       tanggal_mulai: formData.tanggal_mulai || null,
       deadline: formData.deadline || null,
       link_pendaftaran: formData.linkPendaftaran || null,
@@ -183,8 +218,7 @@ function TambahBeasiswa() {
                     Data tidak berhasil disimpan
                   </p>
                   <p className="mt-1 text-sm text-red-600">
-                    Mohon periksa kembali isian formulir dan lengkapi bagian
-                    yang masih salah.
+                    {submitError}
                   </p>
                 </div>
               </div>
@@ -243,17 +277,44 @@ function TambahBeasiswa() {
               <label className="mb-2 block font-semibold text-[#172B4D]">
                 Kategori Beasiswa
               </label>
+
               <select
-                name="kategori"
-                value={formData.kategori}
+                name="kategori_id"
+                value={formData.kategori_id}
                 onChange={handleChange}
-                className={inputClass('kategori')}
+                className={inputClass('kategori_id')}
+                required
+                disabled={kategoriLoading || kategoriError}
               >
-                <option value="Internal">Internal Undiksha</option>
-                <option value="Eksternal">Eksternal Undiksha</option>
+                <option value="">
+                  {kategoriLoading
+                    ? 'Memuat kategori...'
+                    : kategoriError
+                      ? 'Kategori gagal dimuat'
+                      : 'Pilih Kategori'}
+                </option>
+
+                {daftarKategori.map((kategori) => (
+                  <option key={kategori.id} value={kategori.id}>
+                    {kategori.nama === 'Internal'
+                      ? 'Internal Undiksha'
+                      : kategori.nama === 'Eksternal'
+                        ? 'Eksternal Undiksha'
+                        : kategori.nama}
+                  </option>
+                ))}
               </select>
-              {errors.kategori && (
-                <p className="mt-2 text-sm text-red-500">{errors.kategori}</p>
+
+              {errors.kategori_id && (
+                <p className="mt-2 text-sm text-red-500">
+                  {errors.kategori_id}
+                </p>
+              )}
+
+              {kategoriError && (
+                <p className="mt-2 text-sm text-red-500">
+                  Gagal mengambil daftar kategori. Silakan muat ulang halaman.
+                </p>
               )}
             </div>
 
@@ -271,7 +332,9 @@ function TambahBeasiswa() {
                 className={inputClass('deskripsi')}
               />
               {errors.deskripsi && (
-                <p className="mt-2 text-sm text-red-500">{errors.deskripsi}</p>
+                <p className="mt-2 text-sm text-red-500">
+                  {errors.deskripsi}
+                </p>
               )}
             </div>
 
@@ -406,7 +469,7 @@ function TambahBeasiswa() {
             <div className="flex flex-wrap gap-3 pt-4">
               <button
                 type="submit"
-                disabled={mutation.isPending}
+                disabled={mutation.isPending || kategoriLoading || kategoriError}
                 className="rounded-lg bg-[#294F98] px-7 py-3 font-semibold text-white transition hover:bg-[#1F3F7D] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {mutation.isPending ? 'Menyimpan...' : 'Simpan Beasiswa'}

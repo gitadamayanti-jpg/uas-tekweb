@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
+  getKategori,
   getDetailBeasiswa,
   editBeasiswa,
 } from '../../services/beasiswaService'
@@ -16,7 +17,17 @@ function EditBeasiswa() {
 
   const [formOverrides, setFormOverrides] = useState(null)
 
-  // Mengambil detail beasiswa berdasarkan ID dari API
+  // Mengambil daftar kategori dari API
+  const {
+    data: daftarKategori = [],
+    isLoading: kategoriLoading,
+    isError: kategoriError,
+  } = useQuery({
+    queryKey: ['kategori'],
+    queryFn: getKategori,
+  })
+
+  // Mengambil detail beasiswa berdasarkan ID
   const {
     data: beasiswa,
     isLoading,
@@ -27,22 +38,44 @@ function EditBeasiswa() {
     enabled: !!id,
   })
 
-  // Nilai awal form diturunkan dari query; state hanya menyimpan perubahan pengguna.
+  // Mengubah data array dari API menjadi teks untuk textarea
+  const ubahKeTeks = (data) => {
+    if (!Array.isArray(data)) return data || ''
+
+    return data
+      .map((item) =>
+        typeof item === 'string' ? item : item?.deskripsi || ''
+      )
+      .filter(Boolean)
+      .join('\n')
+  }
+
+  // Menentukan kategori awal berdasarkan data beasiswa
+  const kategoriAwal = beasiswa
+    ? (
+        beasiswa.kategori_id ??
+        beasiswa.kategori?.id ??
+        daftarKategori.find(
+          (item) =>
+            item.nama ===
+            (typeof beasiswa.kategori === 'string'
+              ? beasiswa.kategori
+              : beasiswa.kategori?.nama)
+        )?.id ??
+        ''
+      )
+    : ''
+
+  // Nilai awal form berasal dari data API
   const formData = formOverrides ?? (beasiswa ? {
     nama: beasiswa.nama || '',
     penyelenggara: beasiswa.penyelenggara || '',
-    kategori: beasiswa.kategori || 'Internal',
+    kategori_id: String(kategoriAwal),
     deskripsi: beasiswa.deskripsi || '',
     kriteria: kriteriaToForm(beasiswa.kriteria || {}),
-    persyaratan: Array.isArray(beasiswa.persyaratan)
-      ? beasiswa.persyaratan.join('\n')
-      : beasiswa.persyaratan || '',
-    manfaat: Array.isArray(beasiswa.manfaat)
-      ? beasiswa.manfaat.join('\n')
-      : beasiswa.manfaat || '',
-    dokumen: Array.isArray(beasiswa.dokumen)
-      ? beasiswa.dokumen.join('\n')
-      : beasiswa.dokumen || '',
+    persyaratan: ubahKeTeks(beasiswa.persyaratan),
+    manfaat: ubahKeTeks(beasiswa.manfaat),
+    dokumen: ubahKeTeks(beasiswa.dokumen),
     tanggal_mulai: beasiswa.tanggal_mulai || '',
     deadline: beasiswa.deadline || '',
     linkPendaftaran: beasiswa.link_pendaftaran || '',
@@ -82,23 +115,39 @@ function EditBeasiswa() {
   const handleSubmit = (e) => {
     e.preventDefault()
 
-    const dataKirim = {
-      ...formData,
-      tanggal_mulai: formData.tanggal_mulai || null,
-      kriteria: kriteriaToPayload(formData.kriteria),
-      persyaratan: formData.persyaratan
-        .split('\n')
-        .filter((item) => item.trim()),
-      manfaat: formData.manfaat
-        .split('\n')
-        .filter((item) => item.trim()),
-      dokumen: formData.dokumen
-        .split('\n')
-        .filter((item) => item.trim()),
-      link_pendaftaran: formData.linkPendaftaran || null,
+    if (!formData.kategori_id) {
+      window.alert('Silakan pilih kategori beasiswa.')
+      return
     }
 
-    delete dataKirim.linkPendaftaran
+    const dataKirim = {
+      nama: formData.nama,
+      penyelenggara: formData.penyelenggara,
+      kategori_id: Number(formData.kategori_id),
+      deskripsi: formData.deskripsi,
+      kriteria: kriteriaToPayload(formData.kriteria),
+
+      persyaratan: formData.persyaratan
+        .split('\n')
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .map((deskripsi) => ({ deskripsi })),
+
+      manfaat: formData.manfaat
+        .split('\n')
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .map((deskripsi) => ({ deskripsi })),
+
+      dokumen: formData.dokumen
+        .split('\n')
+        .map((item) => item.trim())
+        .filter(Boolean),
+
+      tanggal_mulai: formData.tanggal_mulai || null,
+      deadline: formData.deadline || null,
+      link_pendaftaran: formData.linkPendaftaran || null,
+    }
 
     mutation.mutate(dataKirim)
   }
@@ -184,19 +233,41 @@ function EditBeasiswa() {
               </label>
 
               <select
-                name="kategori"
-                value={formData.kategori}
+                name="kategori_id"
+                value={formData.kategori_id}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98]"
+                required
+                disabled={kategoriLoading || kategoriError}
+                className="w-full rounded-lg border border-[#DCE5F1] px-4 py-3 outline-none focus:border-[#294F98] disabled:bg-gray-100"
               >
-                <option value="Internal">Internal Undiksha</option>
-                <option value="Eksternal">Eksternal Undiksha</option>
+                <option value="">
+                  {kategoriLoading
+                    ? 'Memuat kategori...'
+                    : 'Pilih Kategori Beasiswa'}
+                </option>
+
+                {daftarKategori.map((kategori) => (
+                  <option key={kategori.id} value={kategori.id}>
+                    {kategori.nama}
+                  </option>
+                ))}
               </select>
+
+              {kategoriError && (
+                <p className="mt-2 text-sm text-red-600">
+                  Gagal mengambil daftar kategori. Silakan muat ulang halaman.
+                </p>
+              )}
             </div>
 
             <KriteriaBeasiswaFields
               value={formData.kriteria}
-              onChange={(kriteria) => setFormOverrides((prev) => ({ ...(prev ?? formData), kriteria }))}
+              onChange={(kriteria) =>
+                setFormOverrides((prev) => ({
+                  ...(prev ?? formData),
+                  kriteria,
+                }))
+              }
             />
 
             {[
@@ -236,6 +307,7 @@ function EditBeasiswa() {
               <label className="mb-2 block font-semibold text-[#172B4D]">
                 Tanggal Dimulai
               </label>
+
               <input
                 type="date"
                 name="tanggal_mulai"
@@ -277,7 +349,7 @@ function EditBeasiswa() {
             <div className="flex flex-wrap gap-3 pt-4">
               <button
                 type="submit"
-                disabled={mutation.isPending}
+                disabled={mutation.isPending || kategoriLoading || kategoriError}
                 className="rounded-lg bg-[#294F98] px-7 py-3 font-semibold text-white transition hover:bg-[#1F3F7D] disabled:opacity-60"
               >
                 {mutation.isPending ? 'Menyimpan...' : 'Simpan Perubahan'}

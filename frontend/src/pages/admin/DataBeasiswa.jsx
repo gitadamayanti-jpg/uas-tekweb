@@ -1,8 +1,24 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useBeasiswa } from '../../hooks/useBeasiswa'
 import { hapusBeasiswa } from '../../services/beasiswaService'
+
+// Mengambil nama kategori, baik dalam bentuk string maupun objek
+const getNamaKategori = (item) => {
+  const kategori = item?.kategori
+
+  if (typeof kategori === 'string') {
+    return kategori
+  }
+
+  if (kategori && typeof kategori === 'object') {
+    return kategori.nama_kategori || kategori.nama || ''
+  }
+
+  return ''
+}
 
 function DataBeasiswa() {
   const queryClient = useQueryClient()
@@ -21,6 +37,7 @@ function DataBeasiswa() {
 
   const itemsPerPage = 10
 
+  // Menampilkan notifikasi
   const tampilkanPesan = (teks, jenis = 'success') => {
     setPesan(teks)
     setJenisPesan(jenis)
@@ -51,6 +68,7 @@ function DataBeasiswa() {
     }
   }, [pesan])
 
+  // Menghapus pesan dari state navigasi setelah ditampilkan
   useEffect(() => {
     if (location.state?.pesan) {
       navigate(location.pathname, {
@@ -59,7 +77,8 @@ function DataBeasiswa() {
       })
     }
   }, [location, navigate])
-  
+
+  // Mengambil data beasiswa
   const {
     data: response,
     isLoading,
@@ -67,12 +86,13 @@ function DataBeasiswa() {
     error,
   } = useBeasiswa()
 
-    // Menggabungkan beasiswa aktif dan tidak aktif
-    const beasiswa = [
-      ...(Array.isArray(response?.data) ? response.data : []),
-      ...(Array.isArray(response?.inactive) ? response.inactive : []),
-    ]
+  // Menggabungkan beasiswa aktif dan tidak aktif
+  const beasiswa = [
+    ...(Array.isArray(response?.data) ? response.data : []),
+    ...(Array.isArray(response?.inactive) ? response.inactive : []),
+  ]
 
+  // Menghapus data beasiswa
   const mutationHapus = useMutation({
     mutationFn: hapusBeasiswa,
 
@@ -82,6 +102,7 @@ function DataBeasiswa() {
       })
 
       setBeasiswaDipilih(null)
+      setCurrentPage(1)
       tampilkanPesan('Data beasiswa berhasil dihapus!')
     },
 
@@ -96,14 +117,22 @@ function DataBeasiswa() {
     },
   })
 
-    // Mengurutkan data beasiswa
+  // Mengurutkan data beasiswa
   const beasiswaTerurut = [...beasiswa].sort((a, b) => {
     if (!sortConfig.key || sortConfig.direction === 'default') {
       return 0
     }
 
-    const nilaiA = a[sortConfig.key] || ''
-    const nilaiB = b[sortConfig.key] || ''
+    // Kategori harus diambil dari nama kategori, bukan objeknya
+    const nilaiA =
+      sortConfig.key === 'kategori'
+        ? getNamaKategori(a)
+        : a[sortConfig.key] || ''
+
+    const nilaiB =
+      sortConfig.key === 'kategori'
+        ? getNamaKategori(b)
+        : b[sortConfig.key] || ''
 
     const hasil = String(nilaiA).localeCompare(
       String(nilaiB),
@@ -142,29 +171,32 @@ function DataBeasiswa() {
     currentPage * itemsPerPage
   )
 
+  // Memilih beasiswa untuk dihapus
   const handleHapus = (item) => {
     setBeasiswaDipilih(item)
   }
 
+  // Konfirmasi penghapusan
   const konfirmasiHapus = () => {
     if (!beasiswaDipilih) return
 
     mutationHapus.mutate(beasiswaDipilih.id)
   }
 
+  // Format tanggal
   const formatTanggal = (tanggal) => {
-  if (!tanggal) return '-'
+    if (!tanggal) return '-'
 
-  const date = new Date(tanggal)
+    const date = new Date(tanggal)
 
-  if (isNaN(date.getTime())) return '-'
+    if (isNaN(date.getTime())) return '-'
 
-  const hari = String(date.getUTCDate()).padStart(2, '0')
-  const bulan = String(date.getUTCMonth() + 1).padStart(2, '0')
-  const tahun = date.getUTCFullYear()
+    const hari = String(date.getUTCDate()).padStart(2, '0')
+    const bulan = String(date.getUTCMonth() + 1).padStart(2, '0')
+    const tahun = date.getUTCFullYear()
 
-  return `${hari}-${bulan}-${tahun}`
-}
+    return `${hari}-${bulan}-${tahun}`
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-10">
@@ -247,6 +279,7 @@ function DataBeasiswa() {
             </span>
           </div>
 
+          {/* LOADING */}
           {isLoading && (
             <div className="rounded-xl bg-[#F4F7FC] px-6 py-12 text-center">
               <p className="font-semibold text-[#294F98]">
@@ -255,6 +288,7 @@ function DataBeasiswa() {
             </div>
           )}
 
+          {/* ERROR */}
           {isError && (
             <div className="rounded-xl bg-red-50 px-6 py-12 text-center">
               <h3 className="font-bold text-red-700">
@@ -267,6 +301,7 @@ function DataBeasiswa() {
             </div>
           )}
 
+          {/* DATA KOSONG */}
           {!isLoading && !isError && beasiswa.length === 0 && (
             <div className="rounded-xl bg-[#F4F7FC] px-6 py-12 text-center">
               <div className="text-4xl">📚</div>
@@ -281,6 +316,7 @@ function DataBeasiswa() {
             </div>
           )}
 
+          {/* TABEL BEASISWA */}
           {!isLoading && !isError && beasiswa.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[750px] text-left">
@@ -335,63 +371,68 @@ function DataBeasiswa() {
                 </thead>
 
                 <tbody>
-                  {beasiswaDitampilkan.map((item, index) => (
-                    <tr
-                      key={item.id}
-                      className="border-b border-[#E1E9F5]"
-                    >
-                      <td className="px-4 py-4">
-                        {(currentPage - 1) * itemsPerPage + index + 1}
-                      </td>
+                  {beasiswaDitampilkan.map((item, index) => {
+                    const namaKategori = getNamaKategori(item)
 
-                      <td className="px-4 py-4 font-semibold text-[#172B4D]">
-                        {item.nama}
-                      </td>
+                    return (
+                      <tr
+                        key={item.id}
+                        className="border-b border-[#E1E9F5]"
+                      >
+                        <td className="px-4 py-4">
+                          {(currentPage - 1) * itemsPerPage + index + 1}
+                        </td>
 
-                      <td className="px-4 py-4 text-[#687B96]">
-                        {item.penyelenggara}
-                      </td>
+                        <td className="px-4 py-4 font-semibold text-[#172B4D]">
+                          {item.nama}
+                        </td>
 
-                      <td className="px-4 py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            item.kategori?.toLowerCase() === 'internal'
-                              ? 'bg-blue-50 text-blue-700'
-                              : 'bg-emerald-50 text-emerald-700'
-                          }`}
-                        >
-                          {item.kategori}
-                        </span>
-                      </td>
+                        <td className="px-4 py-4 text-[#687B96]">
+                          {item.penyelenggara}
+                        </td>
 
-                      <td className="px-4 py-4">
-                        {formatTanggal(item.tanggal_mulai)}
-                      </td>
-
-                      <td className="px-4 py-4">
-                        {formatTanggal(item.deadline)}
-                      </td>
-
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-2">
-                          <Link
-                            to={`/admin/beasiswa/edit/${item.id}`}
-                            className="rounded-lg bg-blue-50 px-4 py-2 font-semibold text-[#294F98] hover:bg-blue-100"
+                        <td className="px-4 py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                              namaKategori.toLowerCase() === 'internal'
+                                ? 'bg-blue-50 text-blue-700'
+                                : 'bg-emerald-50 text-emerald-700'
+                            }`}
                           >
-                            Edit
-                          </Link>
+                            {namaKategori || '-'}
+                          </span>
+                        </td>
 
-                          <button
-                            onClick={() => handleHapus(item)}
-                            disabled={mutationHapus.isPending}
-                            className="rounded-lg bg-red-50 px-4 py-2 font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50"
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        <td className="px-4 py-4">
+                          {formatTanggal(item.tanggal_mulai)}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          {formatTanggal(item.deadline)}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <div className="flex items-center gap-2">
+                            <Link
+                              to={`/admin/beasiswa/edit/${item.id}`}
+                              className="rounded-lg bg-blue-50 px-4 py-2 font-semibold text-[#294F98] hover:bg-blue-100"
+                            >
+                              Edit
+                            </Link>
+
+                            <button
+                              type="button"
+                              onClick={() => handleHapus(item)}
+                              disabled={mutationHapus.isPending}
+                              className="rounded-lg bg-red-50 px-4 py-2 font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50"
+                            >
+                              Hapus
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
@@ -399,42 +440,41 @@ function DataBeasiswa() {
         </div>
 
         {/* PAGINATION */}
-                  {!isLoading && !isError && beasiswa.length > 0 && (
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E1E9F5] pt-5">
-              <p className="text-sm text-[#687B96]">
-                Menampilkan{' '}
-                {(currentPage - 1) * itemsPerPage + 1}
-                {'–'}
-                {Math.min(currentPage * itemsPerPage, beasiswa.length)}
-                {' '}dari {beasiswa.length} beasiswa
-              </p>
+        {!isLoading && !isError && beasiswa.length > 0 && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E1E9F5] pt-5">
+            <p className="text-sm text-[#687B96]">
+              Menampilkan{' '}
+              {(currentPage - 1) * itemsPerPage + 1}
+              {'–'}
+              {Math.min(currentPage * itemsPerPage, beasiswa.length)}
+              {' '}dari {beasiswa.length} beasiswa
+            </p>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => prev - 1)}
-                  disabled={currentPage === 1}
-                  className="rounded-lg border border-[#DCE5F1] px-4 py-2 text-sm font-semibold text-[#526581] transition hover:bg-[#EAF2FC] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Sebelumnya
-                </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCurrentPage((prev) => prev - 1)}
+                disabled={currentPage === 1}
+                className="rounded-lg border border-[#DCE5F1] px-4 py-2 text-sm font-semibold text-[#526581] transition hover:bg-[#EAF2FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Sebelumnya
+              </button>
 
-                <span className="rounded-lg bg-[#294F98] px-4 py-2 text-sm font-semibold text-white">
-                  {currentPage} / {totalPages}
-                </span>
+              <span className="rounded-lg bg-[#294F98] px-4 py-2 text-sm font-semibold text-white">
+                {currentPage} / {totalPages}
+              </span>
 
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => prev + 1)}
-                  disabled={currentPage === totalPages}
-                  className="rounded-lg border border-[#DCE5F1] px-4 py-2 text-sm font-semibold text-[#526581] transition hover:bg-[#EAF2FC] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Selanjutnya
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((prev) => prev + 1)}
+                disabled={currentPage === totalPages}
+                className="rounded-lg border border-[#DCE5F1] px-4 py-2 text-sm font-semibold text-[#526581] transition hover:bg-[#EAF2FC] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Selanjutnya
+              </button>
             </div>
-          )}
-
+          </div>
+        )}
       </div>
 
       {/* POPUP KONFIRMASI HAPUS */}
@@ -483,8 +523,6 @@ function DataBeasiswa() {
       )}
     </div>
   )
-
-  
 }
 
 export default DataBeasiswa

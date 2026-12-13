@@ -1,4 +1,11 @@
+
 import api from './api'
+
+// Mengambil daftar kategori beasiswa
+export const getKategori = async () => {
+  const response = await api.get('/kategori')
+  return response.data.data
+}
 
 // Mengambil data beasiswa dengan pagination dan filter
 export const getBeasiswa = async ({
@@ -7,20 +14,16 @@ export const getBeasiswa = async ({
   kategori = '',
   keyword = '',
 } = {}) => {
-  try {
-    const response = await api.get('/beasiswa', {
-      params: {
-        page,
-        limit,
-        kategori,
-        keyword,
-      },
-    })
+  const response = await api.get('/beasiswa', {
+    params: {
+      page,
+      limit,
+      kategori,
+      keyword,
+    },
+  })
 
-    return response.data
-  } catch (error) {
-    throw error
-  }
+  return response.data
 }
 
 // Mengambil detail beasiswa

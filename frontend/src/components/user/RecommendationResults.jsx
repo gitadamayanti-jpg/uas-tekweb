@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -22,9 +23,19 @@ function teksSingkat(nilai, batas = 160) {
     : teks
 }
 
+// Menyesuaikan manfaat dari format string maupun objek.
 function daftarManfaat(manfaat) {
+  const normalisasi = (items) =>
+    items
+      .map((item) =>
+        typeof item === 'string' ? item : item?.deskripsi
+      )
+      .filter(
+        (item) => typeof item === 'string' && item.trim() !== ''
+      )
+
   if (Array.isArray(manfaat)) {
-    return manfaat.filter(Boolean)
+    return normalisasi(manfaat)
   }
 
   if (typeof manfaat === 'string' && manfaat.trim()) {
@@ -32,13 +43,13 @@ function daftarManfaat(manfaat) {
       const hasil = JSON.parse(manfaat)
 
       if (Array.isArray(hasil)) {
-        return hasil.filter(Boolean)
+        return normalisasi(hasil)
       }
-    } catch {
-      return [manfaat]
-    }
 
-    return [manfaat]
+      return [manfaat.trim()]
+    } catch {
+      return [manfaat.trim()]
+    }
   }
 
   return []
@@ -220,7 +231,9 @@ function RecommendationCard({ item, beasiswa, index }) {
             onClick={() => setDetailTerbuka(!detailTerbuka)}
             className="text-sm font-semibold text-[#294F98] hover:text-[#1D3D7B]"
           >
-            {detailTerbuka ? 'Sembunyikan informasi ↑' : 'Informasi beasiswa ↓'}
+            {detailTerbuka
+              ? 'Sembunyikan informasi ↑'
+              : 'Informasi beasiswa ↓'}
           </button>
 
           {detailTerbuka && (
@@ -449,6 +462,7 @@ function RecommendationResults({
 
                       <DetailKriteria item={item} />
 
+                      {/* DETAIL JALUR ALTERNATIF */}
                       {Array.isArray(item.detail_alternatif) &&
                         item.detail_alternatif.length > 0 && (
                           <div className="mt-4 border-t border-[#E8EDF5] pt-4">
@@ -459,22 +473,18 @@ function RecommendationResults({
                             <div className="space-y-3">
                               {item.detail_alternatif.map((jalur, index) => (
                                 <div
-                                  key={`${jalur.nama_jalur}-${index}`}
+                                  key={`${jalur.nama}-${index}`}
                                   className="rounded-lg bg-white p-4"
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-2">
                                     <h6 className="font-semibold text-[#294F98]">
-                                      {jalur.nama_jalur}
+                                      {jalur.nama}
                                     </h6>
 
                                     <span className="text-xs font-semibold text-[#526581]">
-                                      {labelStatus(jalur.status_kelayakan)}
+                                      {labelStatus(jalur.status)}
                                     </span>
                                   </div>
-
-                                  <Persentase
-                                    nilai={jalur.persentase_kecocokan}
-                                  />
 
                                   <DetailKriteria item={jalur} />
                                 </div>

@@ -1,3 +1,4 @@
+
 import { Link } from 'react-router-dom'
 import { useBeasiswa } from '../../hooks/useBeasiswa'
 
@@ -7,12 +8,31 @@ function AdminDashboard() {
     isLoading,
     isError,
   } = useBeasiswa()
-  
+
   // Menggabungkan seluruh data beasiswa dari response Laravel
   const beasiswa = [
     ...(Array.isArray(response?.data) ? response.data : []),
     ...(Array.isArray(response?.inactive) ? response.inactive : []),
   ]
+
+  // Mengambil nama kategori, baik dalam bentuk string maupun objek relasi
+  const getNamaKategori = (item) => {
+    const kategori = item?.kategori
+
+    if (typeof kategori === 'string') {
+      return kategori
+    }
+
+    if (kategori && typeof kategori === 'object') {
+      return (
+        kategori.nama_kategori ||
+        kategori.nama ||
+        ''
+      )
+    }
+
+    return ''
+  }
 
   const hariIni = new Date()
   hariIni.setHours(0, 0, 0, 0)
@@ -30,62 +50,62 @@ function AdminDashboard() {
   }
 
   const totalInternal = beasiswa.filter(
-    (item) => item.kategori?.toLowerCase() === 'internal'
+    (item) => getNamaKategori(item).toLowerCase() === 'internal'
   ).length
 
   const totalEksternal = beasiswa.filter(
-    (item) => item.kategori?.toLowerCase() === 'eksternal'
+    (item) => getNamaKategori(item).toLowerCase() === 'eksternal'
   ).length
 
   const totalAktif = beasiswa.filter(
     (item) => getStatus(item.deadline) === 'Aktif'
   ).length
 
-const statistics = [
-  {
-    title: 'Total Beasiswa',
-    number: beasiswa.length,
-    description: 'Seluruh informasi beasiswa',
-  },
-  {
-    title: 'Beasiswa Aktif',
-    number: totalAktif,
-    description: 'Masih dalam periode pendaftaran',
-  },
-  {
-    title: 'Beasiswa Internal',
-    number: totalInternal,
-    description: 'Diselenggarakan oleh Undiksha',
-  },
-  {
-    title: 'Beasiswa Eksternal',
-    number: totalEksternal,
-    description: 'Diselenggarakan instansi luar',
-  },
-]
+  const statistics = [
+    {
+      title: 'Total Beasiswa',
+      number: beasiswa.length,
+      description: 'Seluruh informasi beasiswa',
+    },
+    {
+      title: 'Beasiswa Aktif',
+      number: totalAktif,
+      description: 'Masih dalam periode pendaftaran',
+    },
+    {
+      title: 'Beasiswa Internal',
+      number: totalInternal,
+      description: 'Diselenggarakan oleh Undiksha',
+    },
+    {
+      title: 'Beasiswa Eksternal',
+      number: totalEksternal,
+      description: 'Diselenggarakan instansi luar',
+    },
+  ]
 
   const beasiswaSegeraBerakhir = [...beasiswa]
-  .filter((item) => {
-    if (!item.deadline) return false
+    .filter((item) => {
+      if (!item.deadline) return false
 
-    const tanggal = new Date(`${item.deadline}T00:00:00`)
+      const tanggal = new Date(`${item.deadline}T00:00:00`)
 
-    return (
-      !Number.isNaN(tanggal.getTime()) &&
-      tanggal >= hariIni
+      return (
+        !Number.isNaN(tanggal.getTime()) &&
+        tanggal >= hariIni
+      )
+    })
+    .sort(
+      (a, b) =>
+        new Date(`${a.deadline}T00:00:00`) -
+        new Date(`${b.deadline}T00:00:00`)
     )
-  })
-  .sort(
-    (a, b) =>
-      new Date(`${a.deadline}T00:00:00`) -
-      new Date(`${b.deadline}T00:00:00`)
-  )
-  .slice(0, 5)
+    .slice(0, 5)
 
   const beasiswaTerbaru = [...beasiswa]
-  .filter((item) => getStatus(item.deadline) === 'Aktif')
-  .sort((a, b) => Number(b.id) - Number(a.id))
-  .slice(0, 5)
+    .filter((item) => getStatus(item.deadline) === 'Aktif')
+    .sort((a, b) => Number(b.id) - Number(a.id))
+    .slice(0, 5)
 
   const formatTanggal = (tanggal) => {
     if (!tanggal) return '-'
@@ -120,8 +140,7 @@ const statistics = [
   }
 
   // Efek hover untuk setiap sel tabel
-  const hoverCell =
-    'px-4 py-4'
+  const hoverCell = 'px-4 py-4'
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-8 md:px-10">
@@ -173,6 +192,7 @@ const statistics = [
           <h2 className="text-xl font-bold text-[#172B4D]">
             Ringkasan Data
           </h2>
+
           <p className="mt-1 text-sm text-[#8795A8]">
             Gambaran umum informasi beasiswa yang dikelola.
           </p>
@@ -189,27 +209,27 @@ const statistics = [
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {statistics.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-xl border border-[#DCE8F8] bg-[#EFF6FF] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-[#687B96]">
-                  {item.title}
+              <div
+                key={item.title}
+                className="rounded-xl border border-[#DCE8F8] bg-[#EFF6FF] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-medium text-[#687B96]">
+                    {item.title}
+                  </p>
+
+                  <span className="inline-block h-3 w-3 shrink-0 rounded-full bg-[#2563EB]" />
+                </div>
+
+                <h3 className="mt-5 text-3xl font-bold text-[#2563EB]">
+                  {item.number}
+                </h3>
+
+                <p className="mt-2 text-xs text-[#8795A8]">
+                  {item.description}
                 </p>
-
-                <span className="inline-block h-3 w-3 shrink-0 rounded-full bg-[#2563EB]" />
               </div>
-
-              <h3 className="mt-5 text-3xl font-bold text-[#2563EB]">
-                {item.number}
-              </h3>
-
-              <p className="mt-2 text-xs text-[#8795A8]">
-                {item.description}
-              </p>
-            </div>
-          ))}
+            ))}
           </div>
         )}
       </section>
@@ -221,6 +241,7 @@ const statistics = [
             <h2 className="text-xl font-bold text-[#172B4D]">
               Beasiswa Segera Berakhir
             </h2>
+
             <p className="mt-1 text-sm text-[#8795A8]">
               Lima beasiswa dengan batas pendaftaran terdekat.
             </p>
@@ -230,48 +251,59 @@ const statistics = [
             to="/admin/beasiswa"
             className="text-sm font-semibold text-[#294F98] hover:underline"
           >
-            Lihat Semua 
+            Lihat Semua
           </Link>
         </div>
 
         {isLoading ? (
-          <p className="mt-6 text-sm text-[#687B96]">Memuat data...</p>
+          <p className="mt-6 text-sm text-[#687B96]">
+            Memuat data...
+          </p>
         ) : isError ? (
-          <p className="mt-6 text-sm text-red-600">Data gagal dimuat.</p>
+          <p className="mt-6 text-sm text-red-600">
+            Data gagal dimuat.
+          </p>
         ) : beasiswaSegeraBerakhir.length === 0 ? (
           <div className="mt-6 rounded-lg bg-[#F4F7FC] px-5 py-8 text-center">
             <p className="font-medium text-[#526581]">
               Belum ada informasi batas pendaftaran.
             </p>
+
             <p className="mt-2 text-sm text-[#8795A8]">
               Beasiswa dengan deadline mendatang akan muncul di sini.
             </p>
           </div>
         ) : (
           <div className="mt-6 overflow-x-auto px-2 py-3">
-              <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
+            <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
               <thead>
                 <tr className="text-[#687B96]">
                   <th className="w-[24%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Nama Beasiswa
                   </th>
+
                   <th className="w-[19%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Penyelenggara
                   </th>
+
                   <th className="w-[14%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Kategori
                   </th>
+
                   <th className="w-[17%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Tanggal Dimulai
                   </th>
+
                   <th className="w-[16%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Batas Pendaftaran
                   </th>
+
                   <th className="w-[10%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Status
                   </th>
                 </tr>
               </thead>
+
               <tbody>
                 {beasiswaSegeraBerakhir.map((item) => (
                   <tr key={item.id} className="border-b border-[#E1E9F5]">
@@ -284,7 +316,7 @@ const statistics = [
                     </td>
 
                     <td className={hoverCell}>
-                      {item.kategori}
+                      {getNamaKategori(item) || '-'}
                     </td>
 
                     <td className={`${hoverCell} text-[#526581]`}>
@@ -313,6 +345,7 @@ const statistics = [
             <h2 className="text-xl font-bold text-[#172B4D]">
               Beasiswa Terbaru
             </h2>
+
             <p className="mt-1 text-sm text-[#8795A8]">
               Informasi beasiswa yang baru ditambahkan.
             </p>
@@ -322,48 +355,59 @@ const statistics = [
             to="/admin/beasiswa"
             className="text-sm font-semibold text-[#294F98] hover:underline"
           >
-            Lihat Semua 
+            Lihat Semua
           </Link>
         </div>
 
         {isLoading ? (
-          <p className="mt-6 text-sm text-[#687B96]">Memuat data...</p>
+          <p className="mt-6 text-sm text-[#687B96]">
+            Memuat data...
+          </p>
         ) : isError ? (
-          <p className="mt-6 text-sm text-red-600">Data gagal dimuat.</p>
+          <p className="mt-6 text-sm text-red-600">
+            Data gagal dimuat.
+          </p>
         ) : beasiswaTerbaru.length === 0 ? (
           <div className="mt-6 rounded-lg bg-[#F4F7FC] px-5 py-8 text-center">
             <p className="font-medium text-[#526581]">
               Belum ada data beasiswa.
             </p>
+
             <p className="mt-2 text-sm text-[#8795A8]">
               Tambahkan informasi beasiswa untuk mulai mengelolanya.
             </p>
           </div>
         ) : (
           <div className="mt-6 overflow-x-auto px-2 py-3">
-              <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
+            <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
               <thead>
                 <tr className="text-[#687B96]">
                   <th className="w-[24%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Nama Beasiswa
                   </th>
+
                   <th className="w-[19%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Penyelenggara
                   </th>
+
                   <th className="w-[14%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Kategori
                   </th>
+
                   <th className="w-[17%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Tanggal Dimulai
                   </th>
+
                   <th className="w-[16%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Batas Pendaftaran
                   </th>
+
                   <th className="w-[10%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
                     Status
                   </th>
                 </tr>
               </thead>
+
               <tbody>
                 {beasiswaTerbaru.map((item) => (
                   <tr key={item.id} className="border-b border-[#E1E9F5]">
@@ -376,7 +420,7 @@ const statistics = [
                     </td>
 
                     <td className={hoverCell}>
-                      {item.kategori}
+                      {getNamaKategori(item) || '-'}
                     </td>
 
                     <td className={`${hoverCell} text-[#526581]`}>
