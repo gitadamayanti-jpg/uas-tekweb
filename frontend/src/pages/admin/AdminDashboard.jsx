@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router-dom'
 import { useBeasiswa } from '../../hooks/useBeasiswa'
 
@@ -7,15 +6,13 @@ function AdminDashboard() {
     data: response,
     isLoading,
     isError,
-  } = useBeasiswa()
+  } = useBeasiswa({ limit: 100 })
 
-  // Menggabungkan seluruh data beasiswa dari response Laravel
   const beasiswa = [
     ...(Array.isArray(response?.data) ? response.data : []),
     ...(Array.isArray(response?.inactive) ? response.inactive : []),
   ]
 
-  // Mengambil nama kategori, baik dalam bentuk string maupun objek relasi
   const getNamaKategori = (item) => {
     const kategori = item?.kategori
 
@@ -24,14 +21,22 @@ function AdminDashboard() {
     }
 
     if (kategori && typeof kategori === 'object') {
-      return (
-        kategori.nama_kategori ||
-        kategori.nama ||
-        ''
-      )
+      return kategori.nama_kategori || kategori.nama || ''
     }
 
     return ''
+  }
+
+  const parseTanggal = (tanggal) => {
+    if (!tanggal) return null
+
+    const date = new Date(tanggal)
+
+    if (Number.isNaN(date.getTime())) return null
+
+    date.setHours(0, 0, 0, 0)
+
+    return date
   }
 
   const hariIni = new Date()
@@ -40,11 +45,9 @@ function AdminDashboard() {
   const getStatus = (deadline) => {
     if (!deadline) return 'Belum Ditentukan'
 
-    const tanggalDeadline = new Date(`${deadline}T00:00:00`)
+    const tanggalDeadline = parseTanggal(deadline)
 
-    if (Number.isNaN(tanggalDeadline.getTime())) {
-      return 'Belum Ditentukan'
-    }
+    if (!tanggalDeadline) return 'Belum Ditentukan'
 
     return tanggalDeadline >= hariIni ? 'Aktif' : 'Tidak Aktif'
   }
@@ -86,31 +89,29 @@ function AdminDashboard() {
 
   const beasiswaSegeraBerakhir = [...beasiswa]
     .filter((item) => {
-      if (!item.deadline) return false
+      const tanggal = parseTanggal(item.deadline)
 
-      const tanggal = new Date(`${item.deadline}T00:00:00`)
-
-      return (
-        !Number.isNaN(tanggal.getTime()) &&
-        tanggal >= hariIni
-      )
+      return tanggal && tanggal >= hariIni
     })
     .sort(
       (a, b) =>
-        new Date(`${a.deadline}T00:00:00`) -
-        new Date(`${b.deadline}T00:00:00`)
+        new Date(a.deadline).getTime() -
+        new Date(b.deadline).getTime()
     )
     .slice(0, 5)
 
   const beasiswaTerbaru = [...beasiswa]
-    .filter((item) => getStatus(item.deadline) === 'Aktif')
-    .sort((a, b) => Number(b.id) - Number(a.id))
+    .sort(
+      (a, b) =>
+        new Date(b.created_at || 0).getTime() -
+        new Date(a.created_at || 0).getTime()
+    )
     .slice(0, 5)
 
   const formatTanggal = (tanggal) => {
     if (!tanggal) return '-'
 
-    const date = new Date(`${tanggal}T00:00:00`)
+    const date = new Date(tanggal)
 
     if (Number.isNaN(date.getTime())) return '-'
 
@@ -139,13 +140,69 @@ function AdminDashboard() {
     )
   }
 
-  // Efek hover untuk setiap sel tabel
   const hoverCell = 'px-4 py-4'
+
+  const renderTabelBeasiswa = (data) => (
+    <div className="mt-6 overflow-x-auto px-2 py-3">
+      <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
+        <thead>
+          <tr className="text-[#687B96]">
+            <th className="w-[24%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+              Nama Beasiswa
+            </th>
+            <th className="w-[19%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+              Penyelenggara
+            </th>
+            <th className="w-[14%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+              Kategori
+            </th>
+            <th className="w-[17%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+              Tanggal Dimulai
+            </th>
+            <th className="w-[16%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+              Batas Pendaftaran
+            </th>
+            <th className="w-[10%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
+              Status
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {data.map((item) => (
+            <tr key={item.id} className="border-b border-[#E1E9F5]">
+              <td className={`${hoverCell} font-semibold text-[#172B4D]`}>
+                {item.nama}
+              </td>
+
+              <td className={`${hoverCell} text-[#687B96]`}>
+                {item.penyelenggara}
+              </td>
+
+              <td className={hoverCell}>
+                {getNamaKategori(item) || '-'}
+              </td>
+
+              <td className={`${hoverCell} text-[#526581]`}>
+                {formatTanggal(item.tanggal_mulai)}
+              </td>
+
+              <td className={`${hoverCell} text-[#526581]`}>
+                {formatTanggal(item.deadline)}
+              </td>
+
+              <td className={hoverCell}>
+                <StatusBadge status={getStatus(item.deadline)} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
 
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-8 md:px-10">
-
-      {/* HEADER */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm text-[#687B96]">
@@ -162,7 +219,6 @@ function AdminDashboard() {
         </div>
       </header>
 
-      {/* SAMBUTAN */}
       <section className="mt-8 overflow-hidden rounded-2xl bg-gradient-to-r from-[#294F98] to-[#3C65AD] p-8 text-white shadow-md transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.01] hover:shadow-[0_15px_30px_rgba(41,79,152,0.30)]">
         <p className="text-xs font-semibold tracking-widest text-blue-200">
           ADMINISTRATOR BEASISWAHUB
@@ -186,7 +242,6 @@ function AdminDashboard() {
         </Link>
       </section>
 
-      {/* RINGKASAN DATA */}
       <section id="dashboard" className="mt-9">
         <div className="mb-5">
           <h2 className="text-xl font-bold text-[#172B4D]">
@@ -234,7 +289,6 @@ function AdminDashboard() {
         )}
       </section>
 
-      {/* BEASISWA SEGERA BERAKHIR */}
       <section className="mt-9 rounded-xl border border-[#E1E9F5] bg-white p-6 shadow-sm md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -274,71 +328,10 @@ function AdminDashboard() {
             </p>
           </div>
         ) : (
-          <div className="mt-6 overflow-x-auto px-2 py-3">
-            <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
-              <thead>
-                <tr className="text-[#687B96]">
-                  <th className="w-[24%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Nama Beasiswa
-                  </th>
-
-                  <th className="w-[19%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Penyelenggara
-                  </th>
-
-                  <th className="w-[14%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Kategori
-                  </th>
-
-                  <th className="w-[17%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Tanggal Dimulai
-                  </th>
-
-                  <th className="w-[16%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Batas Pendaftaran
-                  </th>
-
-                  <th className="w-[10%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {beasiswaSegeraBerakhir.map((item) => (
-                  <tr key={item.id} className="border-b border-[#E1E9F5]">
-                    <td className={`${hoverCell} font-semibold text-[#172B4D]`}>
-                      {item.nama}
-                    </td>
-
-                    <td className={`${hoverCell} text-[#687B96]`}>
-                      {item.penyelenggara}
-                    </td>
-
-                    <td className={hoverCell}>
-                      {getNamaKategori(item) || '-'}
-                    </td>
-
-                    <td className={`${hoverCell} text-[#526581]`}>
-                      {formatTanggal(item.tanggal_mulai)}
-                    </td>
-
-                    <td className={`${hoverCell} text-[#526581]`}>
-                      {formatTanggal(item.deadline)}
-                    </td>
-
-                    <td className={hoverCell}>
-                      <StatusBadge status={getStatus(item.deadline)} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          renderTabelBeasiswa(beasiswaSegeraBerakhir)
         )}
       </section>
 
-      {/* BEASISWA TERBARU */}
       <section className="mt-8 rounded-xl border border-[#E1E9F5] bg-white p-6 shadow-sm md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -378,71 +371,10 @@ function AdminDashboard() {
             </p>
           </div>
         ) : (
-          <div className="mt-6 overflow-x-auto px-2 py-3">
-            <table className="w-full min-w-[800px] table-fixed border-collapse text-left text-sm">
-              <thead>
-                <tr className="text-[#687B96]">
-                  <th className="w-[24%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Nama Beasiswa
-                  </th>
-
-                  <th className="w-[19%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Penyelenggara
-                  </th>
-
-                  <th className="w-[14%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Kategori
-                  </th>
-
-                  <th className="w-[17%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Tanggal Dimulai
-                  </th>
-
-                  <th className="w-[16%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Batas Pendaftaran
-                  </th>
-
-                  <th className="w-[10%] border-b border-[#E1E9F5] px-4 py-4 font-semibold">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {beasiswaTerbaru.map((item) => (
-                  <tr key={item.id} className="border-b border-[#E1E9F5]">
-                    <td className={`${hoverCell} font-semibold text-[#172B4D]`}>
-                      {item.nama}
-                    </td>
-
-                    <td className={`${hoverCell} text-[#687B96]`}>
-                      {item.penyelenggara}
-                    </td>
-
-                    <td className={hoverCell}>
-                      {getNamaKategori(item) || '-'}
-                    </td>
-
-                    <td className={`${hoverCell} text-[#526581]`}>
-                      {formatTanggal(item.tanggal_mulai)}
-                    </td>
-
-                    <td className={`${hoverCell} text-[#526581]`}>
-                      {formatTanggal(item.deadline)}
-                    </td>
-
-                    <td className={hoverCell}>
-                      <StatusBadge status={getStatus(item.deadline)} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          renderTabelBeasiswa(beasiswaTerbaru)
         )}
       </section>
 
-      {/* FOOTER */}
       <footer className="py-8 text-center text-xs text-[#8795A8]">
         © 2026 BeasiswaHub. Universitas Pendidikan Ganesha.
       </footer>
