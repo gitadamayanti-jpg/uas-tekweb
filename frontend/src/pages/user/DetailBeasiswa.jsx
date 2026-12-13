@@ -9,7 +9,7 @@ function DetailBeasiswa() {
 
   const halamanAsal = location.state?.from || '/'
   const namaHalamanAsal = location.state?.fromLabel || 'Beranda'
-  // Mengambil detail beasiswa berdasarkan ID dari API
+
   const {
     data: beasiswa,
     isLoading,
@@ -41,7 +41,7 @@ function DetailBeasiswa() {
           </p>
           <nav
             aria-label="Breadcrumb"
-            className="mb-8 flex flex-wrap items-center gap-2 text-sm"
+            className="mb-8 flex flex-wrap items-center justify-center gap-2 text-sm"
           >
             <Link
               to={halamanAsal}
@@ -61,19 +61,33 @@ function DetailBeasiswa() {
     )
   }
 
+  const namaKategori =
+    typeof beasiswa.kategori === 'string'
+      ? beasiswa.kategori
+      : beasiswa.kategori?.nama || ''
+
+  const ambilDeskripsi = (item) => {
+    if (typeof item === 'string') return item
+
+    return item?.deskripsi || item?.nama || item?.judul || ''
+  }
+
   const daftarManfaat = Array.isArray(beasiswa.manfaat)
-    ? beasiswa.manfaat
+    ? beasiswa.manfaat.map(ambilDeskripsi).filter(Boolean)
     : []
 
   const daftarPersyaratan = Array.isArray(beasiswa.persyaratan)
-    ? beasiswa.persyaratan
+    ? beasiswa.persyaratan.map(ambilDeskripsi).filter(Boolean)
     : []
 
   const daftarDokumen = Array.isArray(beasiswa.dokumen)
-    ? beasiswa.dokumen
-    : []
+    ? beasiswa.dokumen.map(ambilDeskripsi).filter(Boolean)
+    : typeof beasiswa.dokumen === 'string'
+      ? beasiswa.dokumen.trim()
+        ? [beasiswa.dokumen]
+        : []
+      : []
 
-  // Membuat deskripsi SEO secara dinamis dari data beasiswa
   const seoDescription = (
     beasiswa.deskripsi ||
     `Informasi ${beasiswa.nama}, persyaratan, manfaat, dan pendaftaran resmi beasiswa di Universitas Pendidikan Ganesha.`
@@ -85,9 +99,13 @@ function DetailBeasiswa() {
   const formatTanggal = (tanggal) => {
     if (!tanggal) return 'Belum ada informasi tanggal.'
 
-    const [tahun, bulan, hari] = tanggal.split('-')
+    const tanggalObj = new Date(`${tanggal}T00:00:00`)
 
-    return new Date(tahun, bulan - 1, hari).toLocaleDateString('id-ID', {
+    if (Number.isNaN(tanggalObj.getTime())) {
+      return 'Belum ada informasi tanggal.'
+    }
+
+    return tanggalObj.toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -122,7 +140,7 @@ function DetailBeasiswa() {
 
         <div className="rounded-2xl border border-[#E1E9F5] bg-white p-8 shadow-sm md:p-10">
           <span className="rounded-full bg-[#EAF2FC] px-4 py-2 text-xs font-bold tracking-wider text-[#294F98]">
-            {beasiswa.kategori}
+            {namaKategori || 'Beasiswa'}
           </span>
 
           <h1 className="mt-6 text-3xl font-bold text-[#172B4D] md:text-4xl">

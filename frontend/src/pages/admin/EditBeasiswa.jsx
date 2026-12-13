@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -17,7 +16,6 @@ function EditBeasiswa() {
 
   const [formOverrides, setFormOverrides] = useState(null)
 
-  // Mengambil daftar kategori dari API
   const {
     data: daftarKategori = [],
     isLoading: kategoriLoading,
@@ -27,7 +25,6 @@ function EditBeasiswa() {
     queryFn: getKategori,
   })
 
-  // Mengambil detail beasiswa berdasarkan ID
   const {
     data: beasiswa,
     isLoading,
@@ -38,19 +35,40 @@ function EditBeasiswa() {
     enabled: !!id,
   })
 
-  // Mengubah data array dari API menjadi teks untuk textarea
   const ubahKeTeks = (data) => {
-    if (!Array.isArray(data)) return data || ''
+    if (!data) return ''
 
-    return data
-      .map((item) =>
-        typeof item === 'string' ? item : item?.deskripsi || ''
-      )
-      .filter(Boolean)
-      .join('\n')
+    if (typeof data === 'string') {
+      try {
+        const parsed = JSON.parse(data)
+
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map((item) =>
+              typeof item === 'string' ? item : item?.deskripsi || ''
+            )
+            .filter(Boolean)
+            .join('\n')
+        }
+
+        return data
+      } catch {
+        return data
+      }
+    }
+
+    if (Array.isArray(data)) {
+      return data
+        .map((item) =>
+          typeof item === 'string' ? item : item?.deskripsi || ''
+        )
+        .filter(Boolean)
+        .join('\n')
+    }
+
+    return ''
   }
 
-  // Menentukan kategori awal berdasarkan data beasiswa
   const kategoriAwal = beasiswa
     ? (
         beasiswa.kategori_id ??
@@ -66,7 +84,6 @@ function EditBeasiswa() {
       )
     : ''
 
-  // Nilai awal form berasal dari data API
   const formData = formOverrides ?? (beasiswa ? {
     nama: beasiswa.nama || '',
     penyelenggara: beasiswa.penyelenggara || '',
@@ -81,7 +98,6 @@ function EditBeasiswa() {
     linkPendaftaran: beasiswa.link_pendaftaran || '',
   } : null)
 
-  // Menyimpan perubahan ke API
   const mutation = useMutation({
     mutationFn: (data) => editBeasiswa(id, data),
 
@@ -188,7 +204,6 @@ function EditBeasiswa() {
   return (
     <div className="min-h-screen bg-[#F4F7FC] px-6 py-10">
       <div className="mx-auto max-w-4xl">
-
         <Link
           to="/admin/beasiswa"
           className="font-semibold text-[#294F98] hover:underline"
@@ -206,7 +221,6 @@ function EditBeasiswa() {
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-
             {[
               { label: 'Nama Beasiswa', name: 'nama', required: true },
               { label: 'Nama Penyelenggara', name: 'penyelenggara', required: true },
@@ -362,7 +376,6 @@ function EditBeasiswa() {
                 Batal
               </Link>
             </div>
-
           </form>
         </div>
       </div>

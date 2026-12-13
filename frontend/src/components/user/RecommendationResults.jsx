@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -23,12 +22,13 @@ function teksSingkat(nilai, batas = 160) {
     : teks
 }
 
-// Menyesuaikan manfaat dari format string maupun objek.
 function daftarManfaat(manfaat) {
   const normalisasi = (items) =>
     items
       .map((item) =>
-        typeof item === 'string' ? item : item?.deskripsi
+        typeof item === 'string'
+          ? item
+          : item?.deskripsi || item?.nama || ''
       )
       .filter(
         (item) => typeof item === 'string' && item.trim() !== ''
@@ -75,9 +75,18 @@ function formatDeadline(deadline) {
 
 function KriteriaList({ title, items }) {
   const itemsBersih = Array.isArray(items)
-    ? items.map((item) =>
-        String(item).replace(/^\s*\d+\s*[\.\)]\s*/, '').trim()
-      )
+    ? items
+        .map((item) => {
+          const teks =
+            typeof item === 'string'
+              ? item
+              : item?.deskripsi || item?.nama || ''
+
+          return String(teks)
+            .replace(/^\s*\d+\s*[\.\)]\s*/, '')
+            .trim()
+        })
+        .filter(Boolean)
     : []
 
   return (
@@ -164,7 +173,6 @@ function tingkatRelevansi(value) {
   }
 }
 
-// KARTU REKOMENDASI AI
 function RecommendationCard({ item, beasiswa, index }) {
   const relevansi = tingkatRelevansi(item.tingkat_relevansi)
   const manfaat = daftarManfaat(beasiswa?.manfaat)
@@ -173,7 +181,6 @@ function RecommendationCard({ item, beasiswa, index }) {
 
   return (
     <article className="rounded-xl border border-[#E3EAF4] bg-white p-5 transition hover:border-[#B8CBEA] sm:p-6">
-      {/* NAMA BEASISWA */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FC] text-sm font-bold text-[#294F98]">
@@ -198,7 +205,6 @@ function RecommendationCard({ item, beasiswa, index }) {
         </span>
       </div>
 
-      {/* ALASAN REKOMENDASI */}
       <div className="mt-5">
         <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#8291A8]">
           Mengapa cocok untukmu?
@@ -210,7 +216,6 @@ function RecommendationCard({ item, beasiswa, index }) {
         </p>
       </div>
 
-      {/* SARAN AI */}
       {item.saran && (
         <div className="mt-4 border-l-2 border-[#9BB5DF] pl-3">
           <p className="text-xs font-semibold text-[#5573A5]">
@@ -223,7 +228,6 @@ function RecommendationCard({ item, beasiswa, index }) {
         </div>
       )}
 
-      {/* DETAIL TAMBAHAN */}
       {(beasiswa?.deskripsi || manfaat.length > 0) && (
         <div className="mt-4">
           <button
@@ -268,7 +272,6 @@ function RecommendationCard({ item, beasiswa, index }) {
         </div>
       )}
 
-      {/* DEADLINE DAN TOMBOL */}
       <div className="mt-5 flex flex-col gap-3 border-t border-[#EDF1F7] pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs text-[#8291A8]">
@@ -326,7 +329,6 @@ function RecommendationResults({
 
   return (
     <div className="mt-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6 md:p-8">
-      {/* HEADER UTAMA */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#EAF2FC] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#294F98]">
@@ -352,7 +354,6 @@ function RecommendationResults({
         </button>
       </div>
 
-      {/* ELIGIBILITY MATCHING */}
       {eligibility ? (
         <section className="mt-8">
           <div className="mb-4">
@@ -371,7 +372,6 @@ function RecommendationResults({
             </p>
           </div>
 
-          {/* KATEGORI */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {kategoriEligibility.map((kategori) => {
               const aktif = kategoriAktif === kategori.key
@@ -414,7 +414,6 @@ function RecommendationResults({
             </strong>
           </p>
 
-          {/* HASIL KATEGORI */}
           {kategoriAktif && (
             <div className="mt-5 rounded-xl border border-[#E3EAF4] p-4 sm:p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
@@ -462,7 +461,6 @@ function RecommendationResults({
 
                       <DetailKriteria item={item} />
 
-                      {/* DETAIL JALUR ALTERNATIF */}
                       {Array.isArray(item.detail_alternatif) &&
                         item.detail_alternatif.length > 0 && (
                           <div className="mt-4 border-t border-[#E8EDF5] pt-4">
@@ -540,7 +538,6 @@ function RecommendationResults({
         </div>
       )}
 
-      {/* AI RECOMMENDATION */}
       <section className="mt-9 border-t border-[#E8EDF5] pt-7">
         <div className="mb-5">
           <div className="flex items-center gap-2">
@@ -633,7 +630,6 @@ function RecommendationResults({
         )}
       </section>
 
-      {/* CATATAN */}
       <div className="mt-7 border-t border-[#E8EDF5] pt-4">
         <p className="text-xs leading-6 text-[#8291A8]">
           <strong className="text-[#526581]">Catatan:</strong>{' '}
