@@ -1,9 +1,7 @@
-
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useBeasiswa } from '../hooks/useBeasiswa'
 
-// Mengubah nama beasiswa menjadi slug URL
 function createSlug(text) {
   return String(text || '')
     .toLowerCase()
@@ -11,6 +9,12 @@ function createSlug(text) {
     .replace(/[^\w\s-]/g, '')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
+}
+
+function getCategoryName(kategori) {
+  return typeof kategori === 'string'
+    ? kategori
+    : kategori?.nama || ''
 }
 
 function ScholarshipList() {
@@ -21,7 +25,6 @@ function ScholarshipList() {
 
   const itemsPerPage = 6
 
-  // Mengambil data dari API Laravel
   const {
     data: response,
     isLoading,
@@ -37,16 +40,13 @@ function ScholarshipList() {
 
   const scholarships = response?.data || []
   const inactiveScholarships = response?.inactive || []
-
   const totalPages = response?.last_page || 1
   const total = response?.total || 0
 
-  // Mengatur halaman kembali ke awal saat filter berubah
   useEffect(() => {
     setCurrentPage(1)
   }, [category, keyword])
 
-  // Membuat nomor halaman bergeser
   const getPageNumbers = () => {
     const pages = []
 
@@ -80,7 +80,6 @@ function ScholarshipList() {
     return pages
   }
 
-  // Menyimpan posisi scroll saat membuka detail
   const saveScrollPosition = () => {
     sessionStorage.setItem(
       'beasiswaScrollPosition',
@@ -88,7 +87,6 @@ function ScholarshipList() {
     )
   }
 
-  // Menentukan jumlah data yang ditampilkan
   const startIndex = total === 0
     ? 0
     : (currentPage - 1) * itemsPerPage + 1
@@ -104,8 +102,6 @@ function ScholarshipList() {
       className="bg-white px-8 py-20 scroll-mt-24"
     >
       <div className="mx-auto max-w-6xl">
-
-        {/* JUDUL */}
         <div className="text-center">
           <p className="font-semibold tracking-wider text-[#294F98]">
             DAFTAR BEASISWA
@@ -120,7 +116,6 @@ function ScholarshipList() {
           </p>
         </div>
 
-        {/* PENCARIAN */}
         <div className="mx-auto mt-10 max-w-2xl">
           <input
             type="text"
@@ -131,7 +126,6 @@ function ScholarshipList() {
           />
         </div>
 
-        {/* FILTER KATEGORI */}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {['Semua', 'Internal', 'Eksternal'].map((item) => (
             <button
@@ -148,7 +142,6 @@ function ScholarshipList() {
           ))}
         </div>
 
-        {/* LOADING */}
         {isLoading && (
           <div className="mt-10 rounded-xl bg-[#F4F7FC] p-8 text-center">
             <p className="font-semibold text-[#294F98]">
@@ -157,7 +150,6 @@ function ScholarshipList() {
           </div>
         )}
 
-        {/* ERROR */}
         {isError && (
           <div className="mt-10 rounded-xl bg-red-50 p-8 text-center">
             <p className="font-semibold text-red-700">
@@ -170,10 +162,8 @@ function ScholarshipList() {
           </div>
         )}
 
-        {/* DATA BEASISWA */}
         {!isLoading && !isError && (
           <>
-            {/* KARTU BEASISWA AKTIF */}
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {scholarships.map((item) => (
                 <div
@@ -182,12 +172,12 @@ function ScholarshipList() {
                 >
                   <span
                     className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${
-                      item.kategori?.toLowerCase() === 'internal'
+                      getCategoryName(item.kategori).toLowerCase() === 'internal'
                         ? 'bg-[#244783] text-white'
                         : 'bg-[#EAF2FC] text-[#3975C6]'
                     }`}
                   >
-                    {item.kategori}
+                    {getCategoryName(item.kategori)}
                   </span>
 
                   <h3 className="mt-5 text-xl font-bold text-[#172B4D]">
@@ -213,7 +203,6 @@ function ScholarshipList() {
               ))}
             </div>
 
-            {/* JIKA DATA AKTIF KOSONG */}
             {scholarships.length === 0 && (
               <div className="mt-10 rounded-xl bg-[#F4F7FC] p-8 text-center">
                 <p className="font-semibold text-[#172B4D]">
@@ -226,7 +215,6 @@ function ScholarshipList() {
               </div>
             )}
 
-            {/* PAGINATION */}
             {totalPages >= 1 && (
               <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
                 <button
@@ -273,14 +261,12 @@ function ScholarshipList() {
               </div>
             )}
 
-            {/* INFORMASI JUMLAH DATA */}
             {total > 0 && (
               <p className="mt-4 text-center text-sm text-[#687B96]">
                 Menampilkan {startIndex}–{endIndex} dari {total} beasiswa aktif
               </p>
             )}
 
-            {/* BEASISWA TIDAK AKTIF */}
             {inactiveScholarships.length > 0 && (
               <div
                 id="daftar-beasiswa-tidak-aktif"
@@ -304,12 +290,12 @@ function ScholarshipList() {
                         >
                           <span
                             className={`w-fit px-3 py-1 text-xs font-bold ${
-                              item.kategori?.toLowerCase() === 'internal'
+                              getCategoryName(item.kategori).toLowerCase() === 'internal'
                                 ? 'bg-[#244783] text-white'
                                 : 'bg-[#D5E2F2] text-[#3975C6]'
                             }`}
                           >
-                            {item.kategori}
+                            {getCategoryName(item.kategori)}
                           </span>
 
                           <h3 className="mt-5 text-xl font-bold text-[#172B4D]">
